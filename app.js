@@ -112,7 +112,7 @@ const seBuffers = new Map();
 // ==========================================
 const KUROMOJI_DB_NAME = 'KuromojiDictDB';
 const KUROMOJI_STORE_NAME = 'dict_files';
-const DICT_URL = "https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/dict/";
+const DICT_URL = "dict/";
 const dictFiles = [
   'base.dat.gz', 'cc.dat.gz', 'check.dat.gz', 'tid.dat.gz', 'tid_map.dat.gz',
   'tid_pos.dat.gz', 'unk.dat.gz', 'unk_char.dat.gz', 'unk_compat.dat.gz',
@@ -121,6 +121,34 @@ const dictFiles = [
 
 let kuromojiDb = null;
 let tokenizer = null;
+let languageEnginePromise = null;
+// Optional sentence analysis must not delay letter/word communication.
+function prepareLanguageEngine() {
+  if (tokenizer) return Promise.resolve();
+  if (languageEnginePromise) return languageEnginePromise;
+  languageEnginePromise = (async () => {
+    if (!window.kuromoji) {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'vendor/kuromoji/kuromoji.js';
+        script.onload = resolve;
+        script.onerror = () => { script.remove(); reject(new Error('言語エンジンを読み込めませんでした')); };
+        document.head.appendChild(script);
+      });
+    }
+    await initKuromojiDB();
+    if (!await checkDictStatus()) await downloadDictFiles(null);
+    await bootEngine();
+    updateAnalyzedData(currentQuizMode !== null);
+    updateTextDisplay();
+  })().catch(error => {
+    languageEnginePromise = null;
+    console.warn('文字・単語の発声は利用できます。文章解析の準備は再試行できます。', error);
+    throw error;
+  });
+  return languageEnginePromise;
+}
+window.prepareLanguageEngine = prepareLanguageEngine;
 
 function initKuromojiDB() {
   return new Promise((resolve, reject) => {
@@ -857,6 +885,11 @@ let sequenceTimeouts = [];
 let mediaRecorder = null;
 let audioChunks = [];
 let isRecording = false;
+window.hiraganaUpdateBlockReason = () => {
+  if (isRecording || isCountingDown || isRecordMode) return '録音・音声編集を終了してから更新してください。';
+  if (isQuizPlaying || isMinigameActive || isSpeakingSequence) return '再生・問題が一段落してから更新してください。';
+  return '';
+};
 
 const cancelSequence = () => {
   isSpeakingSequence = false;
@@ -2100,7 +2133,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-app-start').addEventListener('click', () => {
     if (audioCtx.state === 'suspended') audioCtx.resume();
     createKeepAlive(); playSound('seion.wav');
-    tS.style.opacity = "0"; setTimeout(() => tS.style.display = "none", 700);
+    tS.style.opacity = "0"; setTimeout(() => tS.style.display = "none", 150);
   });
 
   document.getElementById('btn-seion').addEventListener('click', () => { if (boardType !== 'seion') { boardType = 'seion'; playSound('seion.wav'); window.CANVAS_ENGINE.renderBoard(getAppState()); updateButtons(); } });
@@ -2267,6 +2300,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const saveConfigFromUI = () => {
     quizConfig.showTabs = document.querySelector('input[name="show-tabs"]:checked').value === 'true';
     quizConfig.autoParticleConversion = document.querySelector('input[name="auto-particle-conversion"]:checked').value === 'true';
+    if (quizConfig.autoParticleConversion) prepareLanguageEngine().catch(() => showMessage('文章の読み分けを準備できませんでした。通信状況を確認して、設定し直してください。'));
 
     quizConfig.q1.type = document.querySelector('input[name="q1-type"]:checked').value;
     quizConfig.q1.list = document.getElementById('q1-list').value;
@@ -2901,53 +2935,67 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 15000);
   };
 
+  // Bound concurrency avoids both serial decoding and excessive memory use.
+  const loadInBatches = async (items, load, concurrency = 4) => {
+    let next = 0;
+    await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+      while (next < items.length) await load(items[next++]);
+    }));
+  };
+  const seList = [
+    'seion.wav', 'dakuon.wav', 'moji_namae.wav', 'kesu.wav', 'cancel.wav', 'zenbukesuno.wav', 'error.wav',
+    'q_mondai1.mp3', 'q_mondai2.mp3', 'q_mondai3.mp3', 'q_correct.mp3', 'q_incorrect.mp3',
+    'q_next.mp3', 'q_outnext.mp3', 'q_end.mp3', 'sp_1.mp3', 'sp_2.mp3', 'sp_3.mp3'
+  ];
+  const loadBuffer = async (url) => {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`音声の読み込みに失敗しました: ${url}`);
+    return audioCtx.decodeAudioData(await response.arrayBuffer());
+  };
+  let extraAudioPromise = null;
+  const loadExtraAudio = () => extraAudioPromise || (extraAudioPromise = loadInBatches(
+    seList.filter(name => name !== 'seion.wav'),
+    async name => seBuffers.set(name, await loadBuffer(name))
+  ).catch(error => { extraAudioPromise = null; throw error; }));
   const initAudioEngine = async () => {
     const statusTxt = document.getElementById('loading-status-text');
-
-    // 1. システム効果音 (SE) の個別読み込み（従来どおり）
-    const seList = [
-      'seion.wav', 'dakuon.wav', 'moji_namae.wav', 'kesu.wav', 'cancel.wav', 'zenbukesuno.wav', 'error.wav', 'ok.wav',
-      'q_mondai1.mp3', 'q_mondai2.mp3', 'q_mondai3.mp3', 'q_correct.mp3', 'q_incorrect.mp3', 'q_next.mp3', 'q_outnext.mp3', 'q_end.mp3',
-      'sp_1.mp3', 'sp_2.mp3', 'sp_3.mp3'
-    ];
-    for (const se of seList) {
-      try { const res = await fetch(se); if (res.ok) { const ab = await res.arrayBuffer(); const dec = await audioCtx.decodeAudioData(ab); seBuffers.set(se, dec); } } catch (e) { }
-    }
-
-    // 2. 文字・名前用音声サンプルの一括読み込み (audio_samples.json)
-    if (statusTxt) statusTxt.textContent = "音声データを一括読み込み中...";
-    try {
-      const res = await fetch('audio_samples.json');
-      if (!res.ok) throw new Error('audio_samples.json not found');
-      const audioJson = await res.json();
-      
-      const entries = Object.entries(audioJson);
-      let loadedCount = 0;
-
-      for (const [fileName, base64] of entries) {
-        try {
-          // Base64 to ArrayBuffer
-          const bin = atob(base64);
-          const len = bin.length;
-          const bytes = new Uint8Array(len);
-          for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
-          
-          // Decode
-          const dec = await audioCtx.decodeAudioData(bytes.buffer);
-          sampleBuffers.set(fileName, dec);
-        } catch (e) { console.error(`Failed to decode ${fileName}`, e); }
-        
-        loadedCount++;
-        if (loadedCount % 10 === 0) {
-          const percent = Math.floor((loadedCount / entries.length) * 100);
-          if (statusTxt) statusTxt.textContent = `音声をRAMに準備しています... (${percent}%)`;
+    const response = await fetch('audio_samples.json');
+    if (!response.ok) throw new Error('音声データを読み込めませんでした');
+    const entries = Object.entries(await response.json());
+    let loaded = 0;
+    // All letter and word buttons are ready before enabling the board.
+    await Promise.all([
+      loadInBatches(entries, async ([name, encoded]) => {
+        if (!sampleBuffers.has(name)) {
+          const binary = atob(encoded);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+          sampleBuffers.set(name, await audioCtx.decodeAudioData(bytes.buffer));
         }
-      }
-    } catch (e) {
-      console.error("Failed to load audio_samples.json", e);
-      if (statusTxt) statusTxt.textContent = "音声データの読み込みに失敗しました。";
-    }
+        loaded++;
+        if (statusTxt) statusTxt.textContent = `音声を準備しています… (${Math.floor(loaded / entries.length * 100)}%)`;
+      }),
+      (async () => seBuffers.set('seion.wav', await loadBuffer('seion.wav')))()
+    ]);
   };
+  // Quiz/game sounds are deferred, but a quiz never starts before they are ready.
+  document.addEventListener('click', async event => {
+    const button = event.target.closest('button');
+    if (!button || !['btn-tab-q1', 'btn-tab-q2', 'btn-tab-q3'].includes(button.id)) return;
+    if (button.dataset.audioReady === 'yes') return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    button.disabled = true;
+    try {
+      await loadExtraAudio();
+      if (quizConfig.autoParticleConversion) await prepareLanguageEngine();
+      button.dataset.audioReady = 'yes';
+      button.disabled = false;
+      button.click();
+    } catch (error) {
+      showMessage('問題の準備ができませんでした。<br>もう一度お試しください。');
+    } finally { button.disabled = false; }
+  }, true);
 
   // ★ 変更: initAudioEngine の前に Kuromoji エンジンを初期化する
   const initializeApp = async () => {
@@ -2962,22 +3010,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       } catch (e) { }
 
-      // 1. エンジンの準備
-      const statusTxt = document.getElementById('loading-status-text');
-      if (statusTxt) statusTxt.textContent = "言語エンジンを準備しています...";
-      await initKuromojiDB();
-      const hasDict = await checkDictStatus();
-      if (!hasDict) {
-        await downloadDictFiles(statusTxt);
-      }
-      if (statusTxt) statusTxt.textContent = "言語エンジンを起動中...";
-      await bootEngine();
-
-      // 2. 音声とDBの準備
-      if (statusTxt) statusTxt.textContent = "音声をRAMに準備しています... (0%)";
-      await initDB();
-      await loadAudioDataFromDB();
-      await initAudioEngine();
+      performance.mark('hiragana-start');
+      await Promise.all([
+        initDB().then(() => loadAudioDataFromDB()),
+        initAudioEngine()
+      ]);
+      performance.mark('hiragana-audio-ready');
+      performance.measure('hiragana-startup', 'hiragana-start', 'hiragana-audio-ready');
 
       // 全て完了したらUIを表示
       lS.style.display = "none";
@@ -2993,6 +3032,12 @@ document.addEventListener('DOMContentLoaded', () => {
       window.startMinigame = startMinigame;
       window.checkAndAwardStamp = checkAndAwardStamp;
       window.renderStampBook = renderStampBook;
+      window.HIRAGANA_READY = true;
+      window.dispatchEvent(new Event('hiragana-ready'));
+      setTimeout(() => {
+        loadExtraAudio().catch(error => console.warn('効果音は利用時に再試行します', error));
+        prepareLanguageEngine().catch(() => {});
+      }, 1000);
     } catch (e) {
       console.error("App Init Error:", e);
       const statusTxt = document.getElementById('loading-status-text');

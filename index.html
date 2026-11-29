@@ -13,22 +13,10 @@
 
 
 
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- ★追加: プレビュー環境の変数干渉を回避して Kuromoji.js を確実に読み込む -->
-  <script>
-    var _tempModule = window.module;
-    var _tempExports = window.exports;
-    var _tempDefine = window.define;
-    window.module = undefined;
-    window.exports = undefined;
-    window.define = undefined;
-  </script>
-  <script src="https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/build/kuromoji.js"></script>
-  <script>
-    window.module = _tempModule;
-    window.exports = _tempExports;
-    window.define = _tempDefine;
-  </script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#b0dcf8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <style>
     /* 文字欄用のカスタムスクロールバーを追加 */
     #text-container-ref {
@@ -128,13 +116,13 @@
         <!-- ★ 修正: コピーライト表記を復活 (©マークなし) -->
         <div class="text-white font-bold tracking-wider"
           style="font-size: 1.4cqw; text-shadow: 0 0.2cqw 0.4cqw rgba(0,0,0,0.8);">
-          2026 ココサポート・ワークス
+          © 2026 ココサポートワークス
         </div>
 
         <!-- ★ 新規: 右下にバージョン番号を配置 -->
         <div class="absolute bottom-[2cqh] right-[3cqw] text-white/70 font-bold"
           style="font-size: 1.2cqw; text-shadow: 0 0.1cqw 0.2cqw rgba(0,0,0,0.5);">
-          2.1
+          2.2
         </div>
       </div>
 
@@ -412,6 +400,13 @@
             style="font-size: 2.5cqw; padding: 0.5cqw; line-height: 1;">×</button>
           <h2 class="font-bold text-[#1f2937] mb-[1.5cqw] text-center" style="font-size: 2cqw;">設定</h2>
 
+          <section style="border: 1px solid #93c5fd; border-radius: 1cqw; padding: 1cqw; margin-bottom: 1.5cqw; font-size: 1.2cqw;">
+            <p style="font-weight: bold;">ひらがな50おん 2.2</p>
+            <p id="offline-status" role="status" aria-live="polite">オフラインの準備状況を確認しています…</p>
+            <p id="update-status" role="status" aria-live="polite"></p>
+            <button id="btn-check-update" style="background:#2563eb;color:white;border-radius:0.5cqw;padding:0.7cqw 1.5cqw;margin-top:0.7cqw;">アップデート確認</button>
+            <button id="btn-apply-update" hidden style="background:#15803d;color:white;border-radius:0.5cqw;padding:0.7cqw 1.5cqw;margin-top:0.7cqw;">更新して再起動</button>
+          </section>
           <div class="grid grid-cols-2 gap-[3cqw]">
             <!-- 左カラム -->
             <div class="flex flex-col gap-[2cqw]">
@@ -1000,9 +995,10 @@
     </div>
   </div>
 
-  <script src="hiragana_data.js?v=2"></script>
-  <script src="canvas_engine.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+  <script src="hiragana_data.js"></script>
+  <script src="canvas_engine.js"></script>
+  <script src="offline.js"></script>
+  <script src="app.js"></script>
 </body>
 
 </html>
