@@ -1,6 +1,6 @@
 /* Offline support is scoped to this app; recordings and settings are never cleared. */
 (() => {
-  const BUILD = '2.3.1-f0ef4a2f9a142809';
+  const BUILD = '2.3.2-9bb758ca1cc5ff34';
   let registration;
   let applying = false;
   let busy = false;
@@ -10,19 +10,28 @@
     promise,
     new Promise((_, reject) => setTimeout(() => reject(new Error('通信がタイムアウトしました。')), ms))
   ]);
-  const announceUpdate = () => { node('title-update').hidden = false; };
+  const setUpdateNotice = latest => {
+    const currentVersion = BUILD.split('-')[0].split('.').map(Number);
+    const valid = latest && typeof latest.build === 'string' && /^\d+\.\d+\.\d+$/.test(latest.version);
+    const published = valid ? latest.version.split('.').map(Number) : [];
+    const difference = valid ? published.map((n, i) => n - (currentVersion[i] || 0)).find(n => n !== 0) || 0 : -1;
+    const available = valid && (difference > 0 || (difference === 0 && latest.build !== BUILD));
+    node('title-update').hidden = !available;
+    if (!available) node('btn-apply-update').hidden = true;
+    return available;
+  };
   async function checkInBackground() {
     if (navigator.onLine === false) return;
     try {
       const response = await fetch('./version.json?t=' + Date.now(), {cache:'no-store', signal:AbortSignal.timeout(5000)});
       if (!response.ok) return;
       const latest = await response.json();
-      if (typeof latest.build === 'string' && latest.build !== BUILD) announceUpdate();
+      setUpdateNotice(latest);
     } catch {} // No connection must never delay starting or hide the saved board.
   }
   const showWaiting = () => {
     if (!registration?.waiting) return;
-    announceUpdate();
+    checkInBackground();
     setStatus('update-status', '新しい版の準備ができました。「更新して再起動」で反映できます。');
     setStatus('offline-status', '現在の版と更新用データは保存済みです。通信なしで利用できます。');
     node('btn-apply-update').hidden = false;
@@ -92,7 +101,7 @@
         const response = await timeout(fetch(`./version.json?t=${Date.now()}`, { cache: 'no-store' }), 20000);
         if (!response.ok) throw new Error('バージョン情報を取得できませんでした。');
         const latest = await response.json();
-        if (latest.build === BUILD) {
+        if (!setUpdateNotice(latest)) {
           setStatus('update-status', `最新版です（${latest.version}）。`);
           return;
         }
@@ -124,6 +133,7 @@
       if (reason) { setStatus('update-status', reason); return; }
       if (!registration?.waiting) return;
       if (!confirm('更新して再起動します。入力中の文字は消えます。録音・問題設定・スタンプは保持されます。よろしいですか？')) return;
+      node('title-update').hidden = true;
       applying = true;
       node('btn-apply-update').disabled = true;
       registration.waiting.postMessage({ type: 'APPLY_UPDATE' });
