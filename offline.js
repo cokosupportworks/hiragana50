@@ -1,6 +1,6 @@
 /* Offline support is scoped to this app; recordings and settings are never cleared. */
 (() => {
-  const BUILD = '2.3.8-2852977a6f74ef31';
+  const BUILD = '2.3.8-536083ad205a7516';
   let registration;
   let applying = false;
   let busy = false;

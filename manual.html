@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ひらがな５０おん 取扱説明書・活用ガイド（Ver. 2.3.8）</title>
+  <link rel="icon" href="manual_images/asset_icon.png">
+  <style>
+    /* ★ 視認性の高いゴシック体のみを使用（BIZ UDGothic / Hiragino Sans / Meiryo / MS PGothic） */
+    :root {
+      --font-gothic: "BIZ UDGothic", "Hiragino Sans", "Hiragino Maru Gothic ProN", "Meiryo", "MS PGothic", sans-serif;
+      --sky-bg: #f0f9ff;
+      --sky-light: #e0f2fe;
+      --sky-border: #bae6fd;
+      --sky-main: #0284c7;
+      --sky-dark: #0369a1;
+      --pink-main: #db2777;
+      --teal-main: #0d9488;
+      --amber-main: #d97706;
+      --purple-main: #7e22ce;
+      --red-main: #dc2626;
+      --green-main: #16a34a;
+      --orange-main: #ea580c;
+      --slate-900: #0f172a;
+      --slate-700: #334155;
+      --slate-500: #64748b;
+      --slate-200: #e2e8f0;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; font-family: var(--font-gothic); }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-gothic);
+      color: var(--slate-900);
+      background: #f1f5f9;
+      line-height: 1.85;
+      font-size: 16.5px;
+      letter-spacing: 0.02em;
+    }
+
+    /* 上部の固定アクションバー（ナビゲーションなしのシンプル1カラム用） */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--sky-border);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+    .top-bar-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .top-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 16px;
+      color: var(--slate-900);
+    }
+    .top-brand img { width: 34px; height: 34px; border-radius: 8px; }
+    .top-brand .ver-pill {
+      background: var(--sky-light);
+      color: var(--sky-dark);
+      font-size: 12px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+    .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .btn-back-app {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #0d9488;
+      color: #ffffff;
+      text-decoration: none;
+      border: none;
+      font-weight: 800;
+      font-size: 14.5px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(13, 148, 136, 0.25);
+      transition: transform 0.12s, background 0.15s;
+    }
+    .btn-back-app:hover { background: #0f766e; transform: translateY(-1px); }
+    .btn-print {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--sky-main);
+      color: #ffffff;
+      border: none;
+      font-weight: 800;
+      font-size: 14.5px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(2, 132, 199, 0.25);
+      transition: transform 0.12s, background 0.15s;
+    }
+    .btn-print:hover { background: var(--sky-dark); transform: translateY(-1px); }
+
+    /* 中央1カラム本文 */
+    .page-wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 26px 18px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+
+    /* 表紙ヒーロー */
+    .hero {
+      background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 65%, #e0f2fe 100%);
+      border-radius: 22px;
+      border: 2px solid var(--sky-border);
+      box-shadow: var(--shadow);
+      padding: 32px 32px 26px;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: var(--sky-light);
+      color: var(--sky-dark);
+      font-weight: 800;
+      font-size: 14px;
+      padding: 5px 18px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .hero-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .hero-head img {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      box-shadow: 0 5px 14px rgba(2, 132, 199, 0.25);
+    }
+    .hero h1 { margin: 0; font-size: 36px; font-weight: 900; color: var(--slate-900); }
+    .hero .subtitle { font-size: 17.5px; font-weight: 800; color: var(--slate-700); margin: 6px 0 16px; }
+    .hero-meta { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .hero-meta span {
+      background: #ffffff;
+      border: 1.5px solid var(--sky-border);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--slate-700);
+    }
+
+    /* セクションカード */
+    .chapter {
+      background: #ffffff;
+      border-radius: 20px;
+      border: 1.5px solid var(--slate-200);
+      box-shadow: var(--shadow);
+      padding: 28px 30px;
+      scroll-margin-top: 76px;
+    }
+    .chapter-header {
+      background: var(--sky-bg);
+      border-left: 8px solid var(--sky-main);
+      border-radius: 12px;
+      padding: 12px 18px;
+      margin-bottom: 20px;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    .chapter-badge { display: inline-block; color: var(--sky-main); font-weight: 900; font-size: 13.5px; margin-bottom: 2px; }
+    .chapter-header h2 { margin: 0; font-size: 24px; font-weight: 900; color: var(--slate-900); line-height: 1.35; }
+    .theme-pink .chapter-header { background: #fdf2f8; border-left-color: var(--pink-main); }
+    .theme-pink .chapter-badge { color: var(--pink-main); }
+    .theme-red .chapter-header { background: #fef2f2; border-left-color: var(--red-main); }
+    .theme-red .chapter-badge { color: var(--red-main); }
+    .theme-orange .chapter-header { background: #fff7ed; border-left-color: var(--orange-main); }
+    .theme-orange .chapter-badge { color: var(--orange-main); }
+    .theme-green .chapter-header { background: #f0fdf4; border-left-color: var(--green-main); }
+    .theme-green .chapter-badge { color: var(--green-main); }
+    .theme-slate .chapter-header { background: #f1f5f9; border-left-color: #475569; }
+    .theme-slate .chapter-badge { color: #475569; }
+
+    h3 {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--slate-900);
+      margin: 26px 0 10px;
+      padding-bottom: 5px;
+      border-bottom: 2px solid var(--slate-200);
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    h3::before { content: "● "; color: var(--sky-main); }
+    .theme-pink h3::before { color: var(--pink-main); }
+    .theme-red h3::before { color: var(--red-main); }
+    .theme-orange h3::before { color: var(--orange-main); }
+    .theme-green h3::before { color: var(--green-main); }
+    .theme-slate h3::before { color: #475569; }
+
+    p { margin: 0 0 14px; color: var(--slate-700); }
+    ul { margin: 0 0 16px; padding-left: 22px; color: var(--slate-700); }
+    li { margin-bottom: 8px; }
+    li strong { color: var(--slate-900); }
+
+    .keep-block { break-inside: avoid; page-break-inside: avoid; }
+
+    /* 大きなステップ手順 */
+    .steps-box { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 20px; }
+    .step-row {
+      display: flex;
+      align-items: stretch;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .step-num {
+      width: 112px;
+      flex-shrink: 0;
+      background: var(--sky-main);
+      color: #fff;
+      font-weight: 900;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px 6px;
+    }
+    .theme-red .step-num { background: var(--red-main); }
+    .step-row.teal .step-num { background: var(--teal-main); }
+    .step-body { padding: 12px 16px; flex: 1; }
+    .step-title { font-size: 16px; font-weight: 900; color: var(--slate-900); margin-bottom: 3px; }
+    .step-desc { font-size: 14.8px; color: var(--slate-700); margin: 0; line-height: 1.7; }
+
+    /* やりたいことクイック目次 */
+    .quick-nav { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0 18px; }
+    .quick-card {
+      display: block;
+      text-decoration: none;
+      background: #f8fafc;
+      border: 1.5px solid var(--sky-border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      transition: transform 0.12s, background 0.15s;
+      break-inside: avoid;
+    }
+    .quick-card:hover { background: var(--sky-bg); transform: translateY(-1px); }
+    .quick-card .q-want { font-size: 13.8px; color: var(--slate-700); font-weight: 700; margin-bottom: 2px; }
+    .quick-card .q-go { font-size: 14.8px; color: var(--sky-dark); font-weight: 900; }
+
+    /* 図・スクリーンショット */
+    figure {
+      margin: 16px 0 20px;
+      text-align: center;
+      background: #f8fafc;
+      border: 1.5px solid var(--slate-200);
+      border-radius: 14px;
+      padding: 12px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    figure img {
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      max-height: 500px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      display: block;
+      margin: 0 auto;
+    }
+    figure.shot-md img { max-height: 410px; }
+    figure.shot-wide img { max-height: 220px; }
+    figcaption { margin-top: 8px; font-size: 14px; font-weight: 800; color: var(--slate-700); }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 14px 0 18px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin: 14px 0 18px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .mini-card {
+      background: #f8fafc;
+      border: 1.5px solid var(--slate-200);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      break-inside: avoid;
+    }
+    .mini-card img { max-width: 100%; max-height: 170px; width: auto; height: auto; object-fit: contain; border-radius: 8px; }
+    .mini-card.screen img { max-height: 250px; border: 1px solid #cbd5e1; }
+    .mini-card .label { margin-top: 8px; font-size: 14.5px; font-weight: 900; color: var(--slate-900); }
+    .mini-card .sub { font-size: 13px; color: var(--slate-500); font-weight: 700; margin-top: 2px; }
+
+    /* テーブル */
+    .table-wrap { overflow-x: auto; margin: 14px 0 18px; }
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+      font-size: 15px;
+    }
+    thead { display: table-header-group; }
+    tr { break-inside: avoid; page-break-inside: avoid; }
+    th { background: var(--sky-main); color: #ffffff; font-weight: 800; padding: 10px 14px; text-align: left; }
+    .theme-pink th { background: var(--pink-main); }
+    .theme-red th { background: var(--red-main); }
+    .theme-green th { background: var(--green-main); }
+    .theme-slate th { background: #475569; }
+    td { padding: 12px 14px; border-top: 1px solid var(--slate-200); vertical-align: middle; color: var(--slate-700); }
+    tr:nth-child(even) td { background: #f8fafc; }
+    td.img-cell { text-align: center; width: 185px; background: #ffffff !important; }
+    td.img-cell img { max-width: 155px; max-height: 115px; width: auto; height: auto; object-fit: contain; border-radius: 8px; border: 1px solid #e2e8f0; }
+    td.img-cell .cap { font-size: 12px; font-weight: 800; color: var(--slate-500); margin-top: 5px; }
+
+    /* お知らせボックス */
+    .callout {
+      border-radius: 14px;
+      padding: 15px 19px;
+      margin: 16px 0;
+      border: 1.5px solid var(--sky-border);
+      border-left: 7px solid var(--sky-main);
+      background: var(--sky-bg);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .callout-title { font-weight: 900; font-size: 16px; color: var(--sky-dark); margin-bottom: 6px; }
+    .callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+    .callout.green { background: #f0fdf4; border-color: #bbf7d0; border-left-color: var(--green-main); }
+    .callout.green .callout-title { color: #15803d; }
+    .callout.purple { background: #faf5ff; border-color: #e9d5ff; border-left-color: var(--purple-main); }
+    .callout.purple .callout-title { color: var(--purple-main); }
+    .callout.amber { background: #fffbeb; border-color: #fde68a; border-left-color: var(--amber-main); }
+    .callout.amber .callout-title { color: #b45309; }
+
+    .secret-cmd {
+      display: inline-block;
+      background: #ffedd5;
+      color: #c2410c;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 0.25em;
+      padding: 6px 22px;
+      border-radius: 12px;
+      border: 3px dashed #f97316;
+      margin: 8px 0;
+    }
+
+    .pill { display: inline-block; font-weight: 900; font-size: 13.5px; padding: 4px 12px; border-radius: 999px; color: #fff; white-space: nowrap; }
+    .pill-pink { background: #db2777; }
+    .pill-teal { background: #0d9488; }
+    .pill-amber { background: #d97706; }
+
+    .bottom-actions { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
+    .btn-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      color: var(--slate-700);
+      border: 2px solid #cbd5e1;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 14.5px;
+      padding: 9px 18px;
+      border-radius: 999px;
+    }
+    .btn-top:hover { background: #f8fafc; }
+    .footer { text-align: center; color: var(--slate-500); font-size: 13.5px; font-weight: 700; padding: 8px 0 4px; }
+
+    @media screen and (max-width: 720px) {
+      .quick-nav, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .step-row { flex-direction: column; }
+      .step-num { width: 100%; }
+      .chapter { padding: 20px 16px; }
+      .hero { padding: 22px 16px; }
+      .hero h1 { font-size: 28px; }
+    }
+
+    /* ======================================================
+       ★ A4縦 印刷専用レイアウト（画像の分断ゼロ＆無駄な白紙を抑制）
+       ====================================================== */
+    @page {
+      size: A4 portrait;
+      margin: 11mm 13mm;
+    }
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      html, body {
+        background: #ffffff !important;
+        font-size: 9.8pt;
+        line-height: 1.5;
+      }
+      .no-print { display: none !important; }
+      .page-wrap { max-width: 100%; padding: 0; gap: 0; display: block; }
+
+      .hero {
+        box-shadow: none;
+        padding: 10mm 10mm 8mm;
+        margin-bottom: 0;
+        border-radius: 10px;
+        break-after: page;
+        page-break-after: always;
+      }
+      .hero-head img { width: 44px; height: 44px; }
+      .hero h1 { font-size: 24pt; }
+      .hero .subtitle { font-size: 11.5pt; margin: 4px 0 10px; }
+      .hero-meta { margin-bottom: 10px; }
+      .hero figure { margin: 8px 0 0; padding: 6px; }
+      .hero figure img { max-height: 120mm !important; }
+
+      .chapter {
+        box-shadow: none;
+        border: none;
+        border-radius: 0;
+        padding: 0;
+        margin: 0 0 8mm 0;
+      }
+      .chapter.print-break {
+        break-before: page;
+        page-break-before: always;
+      }
+      .chapter-header {
+        padding: 6px 12px;
+        margin-bottom: 8px;
+        border-radius: 6px;
+        border-left-width: 5px;
+      }
+      .chapter-badge { font-size: 8.8pt; }
+      .chapter-header h2 { font-size: 14.5pt; }
+
+      h3 {
+        font-size: 11.5pt;
+        margin: 10px 0 5px;
+        padding-bottom: 2px;
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+      p { margin: 0 0 6px; }
+      ul { margin: 0 0 7px; padding-left: 18px; }
+      li { margin-bottom: 3.5px; }
+
+      .keep-block { break-inside: avoid; page-break-inside: avoid; }
+
+      figure {
+        margin: 6px 0 8px;
+        padding: 5px;
+        border-radius: 8px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      figure img {
+        max-height: 82mm !important;
+        max-width: 100% !important;
+        width: auto !important;
+        height: auto !important;
+        box-shadow: none;
+      }
+      figure.shot-md img { max-height: 70mm !important; }
+      figure.shot-wide img { max-height: 34mm !important; }
+      figcaption { margin-top: 4px; font-size: 8.5pt; }
+
+      .grid-3 {
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 6px;
+        margin: 6px 0 8px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .grid-2 {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 8px;
+        margin: 6px 0 8px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .mini-card { padding: 5px; border-radius: 8px; }
+      .mini-card img { max-height: 32mm !important; }
+      .mini-card.screen img { max-height: 48mm !important; }
+      .mini-card .label { font-size: 8.8pt; margin-top: 4px; }
+      .mini-card .sub { font-size: 7.8pt; }
+
+      .steps-box { gap: 5px; margin: 6px 0 8px; }
+      .step-row { flex-direction: row !important; }
+      .step-num { width: 76px !important; font-size: 9pt; padding: 5px 4px; }
+      .step-body { padding: 6px 10px; }
+      .step-title { font-size: 9.8pt; }
+      .step-desc { font-size: 8.8pt; line-height: 1.42; }
+
+      .quick-nav { grid-template-columns: repeat(2, 1fr) !important; gap: 5px; margin: 6px 0 8px; }
+      .quick-card { padding: 5px 8px; border-radius: 8px; }
+      .quick-card .q-want { font-size: 8.2pt; }
+      .quick-card .q-go { font-size: 8.8pt; }
+
+      .table-wrap { margin: 6px 0 8px; overflow: visible; }
+      table { font-size: 8.8pt; border-radius: 6px; }
+      th { padding: 5px 8px; }
+      td { padding: 5px 8px; }
+      td.img-cell { width: 112px; }
+      td.img-cell img { max-height: 22mm !important; max-width: 34mm !important; }
+      td.img-cell .cap { font-size: 7.4pt; margin-top: 2px; }
+
+      .callout { padding: 7px 11px; margin: 6px 0 8px; border-radius: 8px; }
+      .callout-title { font-size: 9.8pt; margin-bottom: 3px; }
+      .secret-cmd { font-size: 15pt; padding: 3px 14px; }
+
+      .footer {
+        margin-top: 6mm;
+        font-size: 8.5pt;
+        border-top: 1px solid #cbd5e1;
+        padding-top: 3mm;
+      }
+    }
+  </style>
+</head>
+<body id="top">
+  <!-- 上部アクションバー（ナビゲーションなしのすっきり構成） -->
+  <div class="top-bar no-print">
+    <div class="top-bar-inner">
+      <div class="top-brand">
+        <img src="manual_images/asset_icon.png" alt="ひらがな50おんアイコン">
+        <span>ひらがな５０おん 取扱説明書</span>
+        <span class="ver-pill">Ver. 2.3.8</span>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="btn-back-app" onclick="returnToApp()">← アプリにもどる</button>
+        <button type="button" class="btn-print" onclick="window.print()">🖨️ 印刷する / PDFで保存</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="page-wrap">
+    <!-- 表紙ヒーロー -->
+    <header class="hero">
+      <div class="hero-badge">はじめてでも すぐ使える かんたんガイド</div>
+      <div class="hero-head">
+        <img src="manual_images/asset_icon.png" alt="ひらがな50おんアイコン">
+        <h1>ひらがな５０おん</h1>
+      </div>
+      <p class="subtitle">遊びながら ひらがなの「形」と「音」を覚える 取扱説明書・活用ガイド</p>
+      <div class="hero-meta">
+        <span>バージョン：2.3.8</span>
+        <span>通信なし（オフライン）対応・合成音声対応</span>
+        <span>© 2026 ココサポートワークス</span>
+      </div>
+      <figure style="margin-bottom:0;">
+        <img src="manual_images/02_main_seion_moji.png" alt="メイン画面">
+        <figcaption>「ひらがな５０おん」メイン画面（せいおん!!・もじモード）</figcaption>
+      </figure>
+    </header>
+
+    <!-- 3分スタートガイド -->
+    <section id="start" class="chapter">
+      <div class="chapter-header">
+        <span class="chapter-badge">まずは ここだけ！</span>
+        <h2>3分でわかる かんたんスタートガイド</h2>
+      </div>
+      <p>
+        「ひらがな５０おん」は、子どもがひらがなの「形」と「音」を遊びながら楽しく覚えていける学習アプリです。
+        まずは下の<strong>3つ</strong>を試してみてください。
+      </p>
+
+      <div class="steps-box">
+        <div class="step-row">
+          <div class="step-num">① ひらく</div>
+          <div class="step-body">
+            <div class="step-title">赤い「はじめる」ボタンを押します</div>
+            <p class="step-desc">アプリを開いて少し待つと、真ん中に赤い「はじめる」ボタンが出ます。そこを押すだけで準備完了です。</p>
+          </div>
+        </div>
+        <div class="step-row">
+          <div class="step-num">② おす</div>
+          <div class="step-body">
+            <div class="step-title">好きなひらがなをタッチします</div>
+            <p class="step-desc">画面のひらがなを押すと、その場ですぐに声が出て、下の白い欄に文字がならびます。</p>
+          </div>
+        </div>
+        <div class="step-row">
+          <div class="step-num">③ きく</div>
+          <div class="step-body">
+            <div class="step-title">左下のクマをタッチします</div>
+            <p class="step-desc">文字が入ると、左下のクマがこちらを向きます。クマをタッチすると、ならんだ文字を頭から続けて読んでくれます。</p>
+          </div>
+        </div>
+      </div>
+
+      <figure class="shot-md">
+        <img src="manual_images/01_title_screen.png" alt="タイトル画面">
+        <figcaption>はじめの画面：真ん中の赤い「はじめる」ボタンを押すとスタートします</figcaption>
+      </figure>
+
+      <div class="callout green">
+        <div class="callout-title">😊 このアプリのうれしい特長</div>
+        <ul>
+          <li>インターネットがつながらない教室や外出先でも、初回に準備しておけば<strong>通信なし（オフライン）</strong>でそのまま使えます。</li>
+          <li>子どもが画面をうっかり拡大したり、設定を勝手に変えてしまったりしない工夫が入っています。</li>
+          <li>担任の先生や家族の声の録音に加え、聞き取りやすい<strong>合成音声</strong>も選べます。</li>
+          <li>クイズや2つのごほうびで、自分のペースで楽しく続けられます。</li>
+        </ul>
+      </div>
+
+      <div class="keep-block">
+        <h3>やりたいことから探せる もくじ</h3>
+        <div class="quick-nav">
+          <a class="quick-card" href="#step1"><div class="q-want">どこを押すとどうなるか知りたい</div><div class="q-go">→ STEP 1 画面の見かた</div></a>
+          <a class="quick-card" href="#step2"><div class="q-want">だくおん・なまえ・は/へを使いたい</div><div class="q-go">→ STEP 2 いろんな文字・ことば</div></a>
+          <a class="quick-card" href="#step3"><div class="q-want">クイズ（もんだい①②③）で遊びたい</div><div class="q-go">→ STEP 3 クイズであそぶ</div></a>
+          <a class="quick-card" href="#step4"><div class="q-want">音量・クマの声・問題づくり・更新</div><div class="q-go">→ STEP 4 大人用の設定画面</div></a>
+          <a class="quick-card" href="#step5"><div class="q-want">合成音声の選択・先生の声を録音する</div><div class="q-go">→ STEP 5 声を選ぶ・録音する</div></a>
+          <a class="quick-card" href="#step6"><div class="q-want">もぐらたたき・スタンプ帳を知りたい</div><div class="q-go">→ STEP 6 2つのごほうび</div></a>
+          <a class="quick-card" href="#step7"><div class="q-want">子どもに合わせた使い方のヒント</div><div class="q-go">→ STEP 7 活用のヒント</div></a>
+          <a class="quick-card" href="#qa"><div class="q-want">音が出ない・設定が開かないとき</div><div class="q-go">→ 困ったときの Q&amp;A</div></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 1 -->
+    <section id="step1" class="chapter print-break">
+      <div class="chapter-header">
+        <span class="chapter-badge">STEP 1</span>
+        <h2>画面の見かた（どこを押すとどうなる？）</h2>
+      </div>
+      <div class="keep-block">
+        <p>メイン画面の番号（①〜⑦）と、下の表を見くらべるだけで、すべての場所の役割がわかります。</p>
+        <figure>
+          <img src="manual_images/annotated_main.png" alt="メイン画面の番号付き図解">
+          <figcaption>メイン画面のしくみ（①〜⑦の番号に合わせて下の表を見てください）</figcaption>
+        </figure>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>番号・実際の表示</th>
+              <th>なまえ</th>
+              <th>どんなことができる？</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="img-cell"><img src="manual_images/part_cell_a.png" alt="清音マス あ"><div class="cap">①の例（絵文字つき）</div></td>
+              <td><strong>① ひらがなボード</strong></td>
+              <td>押すと声が出て、下の白い欄に文字が入ります。上の色の帯で行ごとに見分けられ、ことばの中のそのひらがなは<strong>赤字</strong>で目立っています。</td>
+            </tr>
+            <tr>
+              <td class="img-cell"><img src="manual_images/part_cell_ke_svg.png" alt="清音マス け"><div class="cap">①の例（特製イラスト）</div></td>
+              <td><strong>① わかりやすい<br>特製イラスト</strong></td>
+              <td>「けしごむ・こま・そら・つくえ・ぬりえ・のり・やかん・れいぞうこ・てをあらう」の9つは、子どもが見てすぐわかるイラストです。</td>
+            </tr>
+            <tr>
+              <td class="img-cell"><img src="manual_images/asset_bear_0.png" alt="クマ再生ボタン"><div class="cap">② クマの再生ボタン</div></td>
+              <td><strong>② クマのボタン</strong></td>
+              <td>下の白い欄にならんだ文字を、頭から続けて読み上げてくれます。設定で「録音」と「合成音声」を選べます。</td>
+            </tr>
+            <tr>
+              <td class="img-cell"><img src="manual_images/part_ha_he_textbox.png" alt="ことばが出る欄"><div class="cap">③ 文字がならぶ欄</div></td>
+              <td><strong>③ ことばが出る欄</strong></td>
+              <td>押した文字やことばが左から順にならびます。長くなったら指で上下に動かせます。「は」「へ」の下の点線はタッチして読みかたを変えられます。</td>
+            </tr>
+            <tr>
+              <td class="img-cell"><img src="manual_images/part_btn_eraser.png" alt="消しゴムとぜんぶけす"><div class="cap">④ けすボタン</div></td>
+              <td><strong>④ けしごむ ＆<br>ぜんぶけす</strong></td>
+              <td>上の消しゴムを押すと1文字だけ消えます。下の「ぜんぶけす」を押すと、うっかり消えないよう確認画面が出ます。</td>
+            </tr>
+            <tr>
+              <td class="img-cell"><img src="manual_images/part_btn_board_mode.png" alt="ボードとモード切替"><div class="cap">⑤ きりかえボタン</div></td>
+              <td><strong>⑤ ボード・モード<br>きりかえ</strong></td>
+              <td>「せいおん!! ↔ だくおん・ようおん」と、「もじ ↔ なまえ」をワンタッチで切り替えられます。</td>
+            </tr>
+            <tr>
+              <td class="img-cell"><img src="manual_images/part_bottom_tabs_gears.png" alt="問題ボタンと半分の歯車"><div class="cap">⑥ クイズ ＆ ⑦ 歯車</div></td>
+              <td><strong>⑥ もんだいボタン<br>⑦ 半分の歯車</strong></td>
+              <td>中央のカラフルなボタンからクイズを始められます。左右の「半分の歯車」を2本指で同時に押すと大人用の設定が開きます。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="keep-block">
+        <h3>クマの3つの表情と、読み上げのしかた</h3>
+        <p>左下のクマは、いまの状態に合わせて3つのすがたに変わります。文字が読めないお子さんでも「いま押せるよ！」が一目でわかります。</p>
+        <div class="grid-3">
+          <div class="mini-card">
+            <img src="manual_images/asset_bear_3.png" alt="うしろむきのクマ">
+            <div class="label">文字が空のとき</div>
+            <div class="sub">うしろむき（まだ押せません）</div>
+          </div>
+          <div class="mini-card">
+            <img src="manual_images/asset_bear_0.png" alt="まえむきのクマ">
+            <div class="label">文字が入っているとき</div>
+            <div class="sub">まえむき（押すと読むよ！）</div>
+          </div>
+          <div class="mini-card">
+            <img src="manual_images/asset_bear_1.png" alt="お口をあけたクマ">
+            <div class="label">読み上げているとき</div>
+            <div class="sub">お口をあけてパクパク！</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="keep-block">
+        <p>
+          クマを押して「録音」で読み上げているあいだは、いま読んでいる文字までが<strong>赤色</strong>に変わります（録音していない文字は標準の声で読みます）。
+          設定画面でクマの再生を<strong>「合成音声」</strong>にすると、入力した文全体を自然な抑揚でなめらかに読み上げます（※1文字ずつの赤色表示と文字間隔の調整は「録音」のときのみです）。
+        </p>
+        <figure>
+          <img src="manual_images/03_main_reading_highlight.png" alt="赤く光る読み上げ">
+          <figcaption>クマが口をあけて読み上げ中（録音再生では読んだところまで文字が赤くなります）</figcaption>
+        </figure>
+      </div>
+
+      <div class="keep-block">
+        <h3>うっかり全部消えない「ぜんぶけす」の確認画面</h3>
+        <p>「ぜんぶけす」を押してもすぐには消えません。大きな確認画面が出るので、「けさない」を押せば元どおり安心です。</p>
+        <figure class="shot-md">
+          <img src="manual_images/07_confirm_clear_all.png" alt="ぜんぶけす確認画面">
+          <figcaption>「ほんとうに ぜんぶ けしますか？」の確認画面</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section id="step2" class="chapter print-break">
+      <div class="chapter-header">
+        <span class="chapter-badge">STEP 2</span>
+        <h2>いろんな文字やことばであそぶ</h2>
+      </div>
+
+      <div class="keep-block">
+        <h3>① 「だくおん・ようおん」に切り替える</h3>
+        <p>
+          右下の<strong>「だくおん・ようおん」</strong>を押すと、「が・ざ・だ・ば・ぱ」や「きゃ・しゅ・ちょ」の画面に変わります。
+          「か行（黄緑）→が行（濃い黄緑）」「さ行（青緑）→ざ行（濃い青緑）」のように、濁音は元の行と同じ系統の色になっているので見つけやすくなっています。
+        </p>
+        <figure>
+          <img src="manual_images/05_main_dakuon.png" alt="だくおん・ようおん画面">
+          <figcaption>「だくおん・ようおん」の画面（もどるときは赤い「せいおん!!」を押します）</figcaption>
+        </figure>
+      </div>
+
+      <div class="keep-block">
+        <h3>② 絵が主役になる「なまえ」モード</h3>
+        <p>
+          右下の<strong>「なまえ」</strong>を押すと、うしろのひらがなが薄いグレーになり、イラストと物の名前がパッと目立つようになります。
+          押すと「りんご」「みかん」「すいか」のように物の名前をまとめて読んでくれます。
+        </p>
+        <figure>
+          <img src="manual_images/06_main_name_mode.png" alt="なまえモード">
+          <figcaption>「なまえ」モードの画面（※「せいおん!!」の画面で使えます）</figcaption>
+        </figure>
+      </div>
+
+      <div class="keep-block">
+        <h3>③ 「っ／ー」と「、／。」のかんたんな入れかた</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>実際のボタン</th>
+                <th>入れかた（おぼえるのはコレだけ！）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="img-cell"><img src="manual_images/part_cell_special.png" alt="っー と 、。 ボタン"></td>
+                <td>
+                  <strong>● 1回おすと左上の文字（「っ」「、」）が入ります。</strong><br>
+                  <strong>● 続けてもう1回おすと、右下の文字（「ー」「。」）に変わります。</strong><br><br>
+                  ※「がっこう」なら「っ／ー」を1回、「こーら」なら2回押します。<br>
+                  ※「ー」は前の文字に合わせて自然にのばして読み、「っ」「、」「。」ではちょうどよい間（お休み）を自動で入れます。
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="keep-block">
+        <h3>④ 「こんにちは（わ）」「がっこうへ（え）」の読みかたを変える</h3>
+        <p>
+          白い文字欄に「は」や「へ」が入ると、文字の下に<strong>「紫色の点線」</strong>が出ます。
+          そこを直接指でタッチするだけで、<strong>「は ⇔ わ」「へ ⇔ え」</strong>の読みかたをいつでも切り替えられます。
+        </p>
+        <figure class="shot-wide">
+          <img src="manual_images/part_ha_he_textbox.png" alt="は・へのルビ切り替え">
+          <figcaption>紫の点線をタッチすると読みかたが切り替わります（赤＝自動、紫＝タッチして変えた印）</figcaption>
+        </figure>
+        <div class="callout purple">
+          <div class="callout-title">💡 自動で「わ」「え」にしたいときは？</div>
+          <p>
+            はじめの設定では、1文字ずつの音をそのまま覚えやすいよう自動変換は「しない」になっています。
+            文章づくりで「こんにちは」や「ぼくは」を自動で「わ」と読ませたいときは、大人用の設定画面の左上にある「助詞『は』『へ』の自動変換」を<strong>「する」</strong>にしてください（STEP 4参照）。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section id="step3" class="chapter theme-pink print-break">
+      <div class="chapter-header">
+        <span class="chapter-badge">STEP 3</span>
+        <h2>クイズ「もんだい①・②・③」であそぶ</h2>
+      </div>
+      <div class="keep-block">
+        <p>画面の下にある3つのカラフルなボタンをタッチすると、聞いた声に合う文字や絵を探すクイズが始まります。</p>
+        <h3>3つのクイズのちがい（ひと目でわかる比較）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>色となまえ</th>
+                <th>どんなクイズ？</th>
+                <th>おすすめのお子さん</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="pill pill-pink">もんだい①</span></td>
+                <td>聞こえた<strong>「1文字」</strong>を探してタッチします。<br>（例：「た」と聞こえたら「た」を押す）</td>
+                <td>ひらがな1文字の形と音をしっかり覚えたいとき</td>
+              </tr>
+              <tr>
+                <td><span class="pill pill-teal">もんだい②</span></td>
+                <td>聞こえた<strong>「物の名前」</strong>を絵から探してタッチします。<br>（例：「あさ」と聞こえたら朝日の絵を押す）</td>
+                <td>まだ文字がむずかしいとき、絵とことばを楽しみたいとき</td>
+              </tr>
+              <tr>
+                <td><span class="pill pill-amber">もんだい③</span></td>
+                <td>大人の方が作った<strong>「単語や短い文」</strong>を聞いて文字を並べて答えます。<br>（例：「こんにちは」「つくえ」など）</td>
+                <td>自分の名前や好きなことばを綴る練習をしたいとき<br>（※問題を作るとボタンが出ます）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="keep-block">
+        <h3>クイズ中の画面の見かた（やさしい3つの応援しくみ）</h3>
+        <figure>
+          <img src="manual_images/annotated_quiz_q1.png" alt="クイズ画面の図解">
+          <figcaption>「もんだい①」プレイ中の画面（ピンクのヒント枠とグレーの消去法）</figcaption>
+        </figure>
+        <ul>
+          <li><strong>① ピンクのヒント枠（5段階）</strong>：問題の声を聞き終わって少し待つと、答えがある列（または段）がピンクの枠で光ります。全部のマスから探さなくてよいので安心です（ヒントは「1行・3行・1段・3段・無」の5段階から選べます）。</li>
+          <li><strong>② まちがえたマスはグレーに</strong>：まちがえて押したマスは暗いグレーになって押せなくなります。同じまちがいをくり返さず、正解に近づけます。</li>
+          <li><strong>③ とくてん・④ もういちど聞く・⑤ おわる</strong>：左下に正解数が出て、オレンジのボタンで何度でも声を聞き直せます。いつでも「おわる」で通常画面に戻れます。</li>
+        </ul>
+      </div>
+
+      <div class="grid-2">
+        <div class="mini-card screen">
+          <img src="manual_images/11_quiz_q2_name.png" alt="もんだい②の画面">
+          <div class="label">もんだい②（なまえ）の画面</div>
+          <div class="sub">イラストを見ながら楽しく探せます</div>
+        </div>
+        <div class="mini-card screen">
+          <img src="manual_images/part_hint_3col.png" alt="ヒント3行の表示例">
+          <div class="label">ヒントを「3行」にしたときの例</div>
+          <div class="sub">慣れてきたら範囲を広げられます</div>
+        </div>
+      </div>
+
+      <div class="keep-block">
+        <h3>もんだい③の答えかた（「さいせい」→「けってい」）</h3>
+        <p>
+          もんだい③では、文字を打ち終わったあと自分で<strong>「▶️さいせい」</strong>を押して音を確かめ、よければ<strong>「🙋けってい」</strong>を押して答え合わせをします。
+          途中で1文字まちがえても、右の消しゴムで戻せます。
+        </p>
+        <figure>
+          <img src="manual_images/12_quiz_q3_sentence.png" alt="もんだい③の画面">
+          <figcaption>もんだい③で「こんにちは」と入力した画面</figcaption>
+        </figure>
+      </div>
+
+      <div class="keep-block">
+        <div class="callout amber">
+          <div class="callout-title">💛 「は」「へ」の読みかたを忘れたときのやさしい案内</div>
+          <p>もんだい③で「こんにちは」など文字は合っているのに「は」を「わ」に変え忘れたときは、バツにするのではなく下のやさしいメッセージが出て、文字をタップして直すヒントを教えてくれます。</p>
+        </div>
+        <figure class="shot-md">
+          <img src="manual_images/13_quiz_ha_he_guide.png" alt="助詞読みのやさしい案内">
+          <figcaption>文字は合っていて読みかただけ違うときのやさしい案内画面</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section id="step4" class="chapter print-break">
+      <div class="chapter-header">
+        <span class="chapter-badge">STEP 4</span>
+        <h2>大人用の「設定画面」と 通信なし準備・更新</h2>
+      </div>
+
+      <div class="keep-block">
+        <h3>① 設定画面のひらきかた（子どもが勝手に開かない工夫）</h3>
+        <p>学習中に子どもがまちがえて設定を変えてしまわないよう、設定ボタンは画面の下の左右に分かれています。</p>
+        <figure class="shot-wide">
+          <img src="manual_images/annotated_gears.png" alt="半分の歯車を2本指で同時にタッチ">
+          <figcaption>タブレットは左右の「半分の歯車」を2本指で同時にタッチ／パソコンはスペースキーを押します</figcaption>
+        </figure>
+      </div>
+
+      <div class="keep-block">
+        <h3>② 設定画面の見かた（①〜⑨）</h3>
+        <figure>
+          <img src="manual_images/annotated_settings.png" alt="設定画面の①〜⑨図解">
+          <figcaption>「設定」画面の全体（調整が終わったら右上の「×」で閉じます）</figcaption>
+        </figure>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:36%;">番号・設定名</th>
+              <th>どんなことができる？</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong style="color:#7e22ce;">① 助詞「は」「へ」の自動変換</strong></td><td>「ぼくは」「がっこうへ」のように読み方が変わる「は」「へ」を、自動で「わ」「え」と読ませるか選びます（はじめは「しない」）。</td></tr>
+            <tr><td><strong style="color:#0369a1;">② 音量（3つ＋試しに聞く）</strong></td><td>「録音・問題（初期60%）」「合成音声（初期80%）」「効果音（初期70%）」の3つを別々に調整できます。横の<strong>「試しに聞く」</strong>ボタンで大きさを確認できます（0%のときは押せません）。</td></tr>
+            <tr><td><strong style="color:#ea580c;">③ クマの再生（ことば・文）</strong></td><td>左下のクマを押したときの声を<strong>「録音（初期値）」</strong>か<strong>「合成音声」</strong>から選べます。「合成音声」にすると入力した文全体をなめらかに読み上げます。録音がない文字は「録音」再生時に標準の声（サンプル）を使います。</td></tr>
+            <tr><td><strong style="color:#0d9488;">④ 録音の連続再生速度</strong></td><td>クマを「録音」で読むときの文字と文字のあいだの速さです。左（超高速）でなめらかに、右（超低速）で1文字ずつゆっくり聞こえます。</td></tr>
+            <tr><td><strong style="color:#db2777;">⑤ 録音時のカウントダウン</strong></td><td>録音を始めるときに「3・2・1」の合図を出すかどうか（無し／３秒）を選びます。</td></tr>
+            <tr><td><strong style="color:#dc2626;">⑥ 音声選択・録音モード起動</strong></td><td>文字や物の名前ごとに「サンプル・合成音声・録音」を選んだり録音したりする画面へ移ります（STEP 5参照）。</td></tr>
+            <tr><td><strong style="color:#15803d;">⑦ 問題の設定・作成画面を開く</strong></td><td>クイズのヒントやオリジナル問題を作る画面を開きます（すぐ下で説明）。</td></tr>
+            <tr><td><strong>⑧ 録音データの管理</strong></td><td>録音した声や文字ごとの声の選びかたを、ほかのタブレットにうつしたり大切に保存したりします。</td></tr>
+            <tr><td><strong style="color:#0369a1;">⑨ 通信なし準備・説明書・更新</strong></td><td>通信なしで使える状態かどうかの確認、<strong>「📖 説明書を開く」</strong>ボタン、<strong>「アップデート確認（更新）」</strong>ボタンがあります。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="keep-block">
+        <h3>③ インターネットなし（オフライン）で使うための初回準備</h3>
+        <p>最初だけインターネットにつないで準備しておくと、次からはWi-Fiがない教室や外出先でも通信なしでそのまま使えます。</p>
+        <div class="steps-box">
+          <div class="step-row">
+            <div class="step-num">じゅんび 1</div>
+            <div class="step-body">
+              <div class="step-title">初回だけインターネットにつないでアプリを開く</div>
+              <p class="step-desc">iPadなどでは画面にある「四角から上向き矢印が出たマーク（共有ボタン）」から<strong>「ホーム画面に追加」</strong>をしておくと、普通のアプリのようにアイコンからすぐ開けて便利です。</p>
+            </div>
+          </div>
+          <div class="step-row">
+            <div class="step-num">じゅんび 2</div>
+            <div class="step-body">
+              <div class="step-title">設定画面の下で「オフライン準備完了」を確認する</div>
+              <p class="step-desc">自動で必要なデータがタブレットやパソコンに保存されます。<strong>「オフライン準備完了。通信なしで使えます。」</strong>と出ていれば完了です。次からは通信なしで使えます。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="keep-block">
+        <h3>④ アプリのアップデート（最新版への更新）のしかた</h3>
+        <p>
+          新しい版が公開されると、インターネットにつながっているときにタイトル画面の右下にオレンジ色のお知らせが出ます。
+          また、いつでも設定画面の<strong>「アップデート確認」</strong>ボタンから確かめられます。
+        </p>
+        <div class="grid-2">
+          <div class="mini-card screen">
+            <img src="manual_images/part_title_update.png" alt="タイトル画面のアップデート通知">
+            <div class="label">① タイトル画面右下のお知らせ</div>
+            <div class="sub">押すと設定画面が開いて確認が始まります</div>
+          </div>
+          <div class="mini-card screen">
+            <img src="manual_images/part_settings_update_ready.png" alt="更新して再起動ボタン">
+            <div class="label">② 緑の「更新して再起動」が出たら押す</div>
+            <div class="sub">「📖 説明書を開く」もここから開けます</div>
+          </div>
+        </div>
+        <div class="callout green">
+          <div class="callout-title">🛡️ 更新のときも安心です</div>
+          <ul>
+            <li>更新しても、これまで<strong>録音した声・作った問題・あつめたスタンプは消えません</strong>。</li>
+            <li>更新の途中で通信が切れても、いままでの版が壊れずにそのまま使い続けられます。</li>
+            <li>録音中やクイズ中・読み上げ中は安全のため更新できないようになっています。終わってから「更新して再起動」を押してください。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="keep-block">
+        <h3>⑤ オリジナルの問題を作る（「問題の設定・作成」画面）</h3>
+        <p>設定画面の緑色のボタン「📝 問題の設定・作成画面を開く」を押すと、下の3色の画面が開きます。</p>
+        <figure>
+          <img src="manual_images/09_quiz_settings_modal.png" alt="問題の設定・作成画面">
+          <figcaption>「問題の設定・作成」画面（上の水色バーを指で押さえたまま動かすと画面ごと移動できます）</figcaption>
+        </figure>
+      </div>
+
+      <div class="steps-box">
+        <div class="step-row teal">
+          <div class="step-num">手順 1</div>
+          <div class="step-body">
+            <div class="step-title">出しかたを選ぶ（ランダム または 自分で指定）</div>
+            <p class="step-desc">お子さんの名前や好きな文字だけを出したいときは、「指定（作成）・順に」または「指定（作成）・ランダム」を選びます。</p>
+          </div>
+        </div>
+        <div class="step-row teal">
+          <div class="step-num">手順 2</div>
+          <div class="step-body">
+            <div class="step-title">白い枠の中にことばを入力する</div>
+            <p class="step-desc">「あ、い、う」や「りんご、みかん」のように、読点「、」やスペースで区切って入れます。<br>もんだい③で「こんにちは」の「は」を「わ」と読ませたいときは、すぐ後ろに「！」をつけて<strong>「こんにちは！」</strong>と書きます（「へ！」も同じです）。</p>
+          </div>
+        </div>
+        <div class="step-row teal">
+          <div class="step-num">手順 3</div>
+          <div class="step-body">
+            <div class="step-title">やり直し回数・ヒントの広さを選ぶ</div>
+            <p class="step-desc">「やり直し回数上限」を3回などにしておくと、わからなくても自動で次へ進めるため気持ちが折れにくくなります。ヒントは初めてなら「1行」、慣れてきたら「3行」→「無」と広げていくのがおすすめです。</p>
+          </div>
+        </div>
+        <div class="step-row teal">
+          <div class="step-num">手順 4</div>
+          <div class="step-body">
+            <div class="step-title">右上の「×」を押して完了！</div>
+            <p class="step-desc">もしボードにない文字や漢字がまじっていたときは、お知らせ画面で場所を教えてくれるので安心です。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <div class="callout-title">🌟 知っておくと便利な2つの設定</div>
+        <ul>
+          <li>いちばん下の<strong>「問題タブの表示」を「しない」</strong>にすると、メイン画面からクイズのボタンを全部かくせます。文字あそびだけに集中したいときに便利です。</li>
+          <li>もんだい②の<strong>「文字ボタンのロック（切り替え防止）」を「しない」</strong>にすると、聞こえた物の名前（例：りんご）を「り・ん・ご」と1文字ずつ打って答える練習ができます。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- STEP 5 -->
+    <section id="step5" class="chapter theme-red print-break">
+      <div class="chapter-header">
+        <span class="chapter-badge">STEP 5</span>
+        <h2>声を選ぶ・録音する（標準・合成音声・録音）</h2>
+      </div>
+      <div class="keep-block">
+        <p>
+          「担任の先生や家族の声にしたい」「聞き取りやすい合成音声にしたい」というときは、
+          文字や物の名前を1つずつ選んで<strong>「サンプル（標準の声）」「合成音声」「録音」</strong>の3種類から自由に切り替えられます。
+          合成音声もタブレットやパソコンの中で作られるため、<strong>通信なしのまま使えます。</strong>
+        </p>
+        <h3>① 音声選択・録音画面の見かた（4つの色の見分けかた）</h3>
+        <figure>
+          <img src="manual_images/annotated_record.png" alt="音声選択・録音モード図解">
+          <figcaption>音声選択・録音画面（①黒＝録音／②黄土色＝録音あり標準／③青＝合成音声／④うすい＝未録音）</figcaption>
+        </figure>
+      </div>
+
+      <figure class="shot-wide">
+        <img src="manual_images/part_record_bar.png" alt="録音操作欄">
+        <figcaption>下の操作欄（左から：選択中の文字／録音・読み込み／再生・波形調整／使用する音声／自動処理設定／消去・終了）</figcaption>
+      </figure>
+
+      <div class="keep-block">
+        <h3>② 合成音声を選ぶ・自分の声を録音する3ステップ</h3>
+        <div class="steps-box">
+          <div class="step-row">
+            <div class="step-num">ステップ 1</div>
+            <div class="step-body">
+              <div class="step-title">声を変えたい文字（または絵）をタッチする</div>
+              <p class="step-desc">選んだマスに赤い太枠がつき、左下の「選択中の文字」に表示されます。（「なまえ」モードにすれば物の名前も選べます）</p>
+            </div>
+          </div>
+          <div class="step-row">
+            <div class="step-num">ステップ 2</div>
+            <div class="step-body">
+              <div class="step-title">「合成音声」を押す、または赤い「⏺ 録音」を押して話す</div>
+              <p class="step-desc">● <strong>合成音声にしたいとき</strong>：下の「使用する音声」で「合成音声」を押すだけ。ボードの文字がくっきり青色に変わります。<br>● <strong>自分の声を入れたいとき</strong>：「⏺ 録音」を押して話し、「⏹ 停止」で保存します。手持ちの音声ファイルの「📥 読み込み」もできます。</p>
+            </div>
+          </div>
+          <div class="step-row">
+            <div class="step-num">ステップ 3</div>
+            <div class="step-body">
+              <div class="step-title">「▶ 再生」で聞いて確認 → 終わったら黒い「終了」を押す</div>
+              <p class="step-desc">「自動処理設定」の「カット（前後の無音切り取り＆音量調整）」と「ノイズ（耳にさわる高い音の軽減）」にチェックが入っていれば、自動で聞きやすく仕上げてくれます。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="keep-block">
+        <h3>③ 録音した声をもっときれいに整える：「✂️ 波形の調整」</h3>
+        <p>録音した声の前後に少し間があいてしまったときや、声の大きさをほかの文字とそろえたいときは、青いボタン<strong>「✂️ 波形調整」</strong>を押すと音の波を見ながらかんたんに直せます。</p>
+        <figure>
+          <img src="manual_images/annotated_trim.png" alt="波形調整の図解">
+          <figcaption>「✂️ 波形の調整」画面（①青い丸＝はじまり、②赤い丸＝おわり、③大きさ、④試し聞き、⑤保存）</figcaption>
+        </figure>
+        <ul>
+          <li><strong>① 青い丸・② 赤い丸</strong>：指で左右に動かすか、下の「◀」「▶」ボタンで少しずつ動かします。グレーになった外側がカットされます。</li>
+          <li><strong>③ 波形の大きさ（音量）</strong>：「小さく」「大きく」を押して、聞きやすい大きさに合わせます。</li>
+          <li><strong>④ 試し聞き → ⑤ この範囲で保存</strong>：試し聞きをすると黄色い線が動いて鳴ります。ちょうどよくなったら紫の「💾 この範囲で保存」を押して完了です。</li>
+        </ul>
+      </div>
+
+      <div class="keep-block">
+        <h3>④ ほかのタブレットに先生の声をうつす（バックアップ）</h3>
+        <p>
+          1台のタブレットで録音した声や、文字ごとの声の選びかた（サンプル・合成音声・録音）は、設定画面の<strong>「⬇️ バックアップを保存」</strong>で1つのファイルにまとめられます。
+          そのファイルを別のタブレットへ送り、<strong>「⬆️ バックアップを読込」</strong>で選ぶだけで、クラス全員のタブレットにまとめてうつせます（※音量や作った問題などはバックアップに含まれません）。
+        </p>
+        <figure class="shot-md">
+          <img src="manual_images/18_restore_confirm_modal.png" alt="読み込み前の確認画面">
+          <figcaption>読み込み前の確認画面（「よみこむ」を押すと新しいデータに置きかわります）</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- STEP 6 -->
+    <section id="step6" class="chapter theme-orange print-break">
+      <div class="chapter-header">
+        <span class="chapter-badge">STEP 6</span>
+        <h2>やる気が続く「2つのごほうび」と ひみつのワザ</h2>
+      </div>
+      <div class="keep-block">
+        <p>クイズをがんばったお子さんが「もっとやりたい！」と思えるように、正解した合計の数に合わせて2つの楽しいごほうびが用意されています。</p>
+        <h3>ごほうび①：20もん正解ごとに「もぐらたたき」！</h3>
+        <p>
+          クイズの正解が合計20もん（40もん、60もん…）になると、楽しい合図が鳴って15秒間の「もぐらたたき」が始まります。
+          画面に出てくるクマ（🐻）をタッチすると、ランダムなひらがなの声がひびく音（エコー）つきで楽しく鳴ります。
+        </p>
+        <div class="grid-2">
+          <div class="mini-card screen">
+            <img src="manual_images/16a_minigame_notice.png" alt="もぐらたたきのお知らせ">
+            <div class="label">① 20もん達成のお知らせ画面</div>
+            <div class="sub">OKを押すと15秒間のゲームスタート！</div>
+          </div>
+          <div class="mini-card screen">
+            <img src="manual_images/16b_minigame_play.png" alt="もぐらたたきの画面">
+            <div class="label">② クマ（🐻）をいっぱいタッチ！</div>
+            <div class="sub">タッチすると楽しい声がひびきます</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="keep-block">
+        <h3>ごほうび②：50もん正解ごとに「📔 スタンプちょう」！</h3>
+        <p>正解が合計50もん（100もん、150もん…）になるたびに、かわいいスタンプが1つ増えていきます（全部で46しゅるい）。</p>
+        <figure class="shot-md">
+          <img src="manual_images/17_stamp_book.png" alt="スタンプちょう">
+          <figcaption>「📔 スタンプちょう」画面（あつめたスタンプがならびます）</figcaption>
+        </figure>
+        <div class="callout amber">
+          <div class="callout-title">🔑 いつでもスタンプ帳をひらける「ひみつの合言葉」</div>
+          <p>ふつうの画面（「もじ」モード）で、次のように5文字うつと、いつでもスタンプ帳を見ることができます。</p>
+          <div style="text-align:center;"><span class="secret-cmd">す た ん ぷ 、</span></div>
+          <p style="margin-top:6px;">
+            ※「ぷ」は「だくおん・ようおん」の画面にあります。「、」は左下の「、／。」ボタンを1回押します。<br>
+            ※「スタンプ帳を見たい！」という気持ちが、自分で5文字を探して打つ楽しいきっかけになります。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 7 -->
+    <section id="step7" class="chapter theme-green print-break">
+      <div class="chapter-header">
+        <span class="chapter-badge">STEP 7</span>
+        <h2>お子さんのペースに合わせた活用のヒント</h2>
+      </div>
+      <p>文字に初めてふれるお子さんから、ことばを綴ったり気持ちを伝えたりするお子さんまで、無理なく進められる使い方の例です。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:20%;">ステップ</th>
+              <th style="width:26%;">ねらい</th>
+              <th>おすすめの設定・あそびかた</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>はじめの一歩<br>音あそび</strong></td>
+              <td>押すと絵が動き、音が出る楽しさを知る</td>
+              <td>・問題タブの表示を「しない」にして画面をすっきりさせる。<br>・「なまえ」モードで好きな絵を押し、クマを押して続けて聞いて楽しむ。</td>
+            </tr>
+            <tr>
+              <td><strong>ステップ2<br>身近な絵と自分の名前</strong></td>
+              <td>知っている絵や、自分の名前の文字に親しむ</td>
+              <td>・「もんだい②（なまえ）」＋ヒント「1行」で絵探しクイズを楽しむ。<br>・「もんだい①」を「指定・順に」にして、自分の名前の3〜5文字だけを出題する。</td>
+            </tr>
+            <tr>
+              <td><strong>ステップ3<br>ヒントを少しずつ減らす</strong></td>
+              <td>自信を保ちながら、自力で探す力を広げる</td>
+              <td>・ピンクのヒント枠を <strong>1行 → 3行 → 1段 → 無</strong> とゆっくり減らしていく。<br>・慣れてきたら「だくおん・ようおん」も混ぜて出題する。</td>
+            </tr>
+            <tr>
+              <td><strong>ステップ4<br>ことば・文をつくる</strong></td>
+              <td>聞こえたことばを1文字ずつ並べて綴る</td>
+              <td>・「もんだい②」の「文字ボタンのロック」を「しない」にして、物の名前を1文字ずつ打つ。<br>・「もんだい③」に好きな食べ物やあいさつ（こんにちは！）を作って挑戦する。</td>
+            </tr>
+            <tr>
+              <td><strong>ステップ5<br>気持ちを伝える道具として</strong></td>
+              <td>文字と声を使って身近な人とやりとりする</td>
+              <td>・発声がむずかしいお子さんが「ありがとう」「みずのみたい」などを打ち、クマを押して伝える（クマの再生を<strong>「合成音声」</strong>にすると自然な文章で読み上げます）。<br>・聞きやすいように担任の先生や家族の声を録音しておく。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 困ったときのQ&A -->
+    <section id="qa" class="chapter theme-slate print-break">
+      <div class="chapter-header">
+        <span class="chapter-badge">困ったときは</span>
+        <h2>よくある質問（Q&amp;A）</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:35%;">こんなときどうする？</th>
+              <th>ここをチェックしてみてください</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Q1. 押しても音が出ません</strong></td>
+              <td>
+                ① タブレットやスマホの「消音（マナーモード）」がオンになっていませんか？<br>
+                ② 設定画面の音量（録音・問題／合成音声／効果音）が0%になっていませんか？10%以上にして横の「試しに聞く」を押すと音の大きさを確かめられます。<br>
+                ③ はじめの画面の赤い「はじめる」ボタンを押してスタートしましたか？
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Q2. 歯車を押しても設定画面が開きません</strong></td>
+              <td>子どもがまちがえて押さないための工夫です。下の左右にある2つの「半分の歯車」を、<strong>2本の指で同時にタッチ</strong>してください（パソコンはスペースキーを押します）。</td>
+            </tr>
+            <tr>
+              <td><strong>Q3. 通信なし（オフライン）で開けません</strong></td>
+              <td>
+                ① 初回はインターネットにつないで開き、設定画面に「オフライン準備完了。通信なしで使えます。」と出るまで待ってください。<br>
+                ② インターネットを見るアプリ（Safariなど）の履歴削除や空き容量不足で保存データが消えた場合は、もう一度インターネットにつないで開くと再準備できます。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Q4. 「更新して再起動」を押しても更新できません</strong></td>
+              <td>録音中・音声編集中・クイズ中・読み上げ中は安全のため更新できません。それらを終わらせてからもう一度押してください。</td>
+            </tr>
+            <tr>
+              <td><strong>Q5. 「なまえ」ボタンを押すとブブーと鳴ります</strong></td>
+              <td>
+                ① いま「だくおん・ようおん」の画面を開いている（「なまえ」は「せいおん!!」専用です）、または ② 「もんだい①」の途中で「名前ボタンのロック」が「する」になっています。
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Q6. 黄色い「もんだい③」のボタンが出てきません</strong></td>
+              <td>もんだい③は、問題が1つも入っていないときは自動でかくれています。設定 →「問題の設定・作成」でもんだい③の欄にことばを1つ以上入れて閉じると出てきます。</td>
+            </tr>
+            <tr>
+              <td><strong>Q7. 作った問題や録音した声は消えませんか？</strong></td>
+              <td>お使いのタブレットやパソコンの中に自動で保存され、<strong>アップデートしても消えません</strong>。ただし、インターネットを見るアプリ（Safariなど）の履歴や保存データを全部消すと一緒に消えてしまうため、大切な録音データは設定画面の「バックアップを保存」で残しておくと安心です。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="bottom-actions no-print">
+      <button type="button" class="btn-back-app" onclick="returnToApp()">← アプリにもどる</button>
+      <a class="btn-top" href="#top">↑ いちばん上にもどる</a>
+    </div>
+
+    <footer class="footer">
+      ひらがな５０おん 取扱説明書・活用ガイド（Ver. 2.3.8） ｜ © 2026 ココサポートワークス
+    </footer>
+  </main>
+
+  <script>
+    function returnToApp() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('from') === 'app') {
+        window.location.href = 'index.html?from=manual';
+        return;
+      }
+      if (window.opener && !window.opener.closed) {
+        window.close();
+        return;
+      }
+      if (window.history.length > 1) {
+        window.history.back();
+        return;
+      }
+      window.location.href = 'index.html?from=manual';
+    }
+  </script>
+</body>
+</html>

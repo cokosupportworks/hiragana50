@@ -2343,6 +2343,24 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('licenses').showModal();
   });
 
+  const btnOpenManual = document.getElementById('btn-open-manual');
+  if (btnOpenManual) {
+    btnOpenManual.addEventListener('click', () => {
+      if (previewing) cancelSequence();
+      playSound('cancel.wav');
+      saveConfigFromUI();
+      try {
+        sessionStorage.setItem('hiragana_manual_return', JSON.stringify({
+          inputTokens,
+          boardType,
+          playMode,
+          fromTitle: tS && tS.style.display !== 'none'
+        }));
+      } catch {}
+      window.location.href = 'manual.html?from=app';
+    });
+  }
+
   const previewGains = new Map();
   const bindPreview = (kind, slider, display, buffer, setVolume) => {
     const button = document.getElementById(kind + '-preview');
@@ -3226,6 +3244,29 @@ document.addEventListener('DOMContentLoaded', () => {
       lS.style.display = "none";
       sA.classList.replace('opacity-0', 'opacity-100');
       sA.classList.remove('pointer-events-none');
+
+      // マニュアルから戻った場合は元の画面状態を復元してすぐ使えるようにする
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const savedReturn = sessionStorage.getItem('hiragana_manual_return');
+        if (params.get('from') === 'manual' && savedReturn) {
+          const state = JSON.parse(savedReturn);
+          sessionStorage.removeItem('hiragana_manual_return');
+          if (Array.isArray(state.inputTokens)) {
+            inputTokens = state.inputTokens;
+            updateAnalyzedData(false);
+          }
+          if (state.boardType === 'seion' || state.boardType === 'dakuon') boardType = state.boardType;
+          if (state.playMode === 'char' || state.playMode === 'name') playMode = state.playMode;
+          if (!state.fromTitle && tS) {
+            tS.style.opacity = '0';
+            tS.style.display = 'none';
+          }
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, '', window.location.pathname);
+          }
+        }
+      } catch {}
 
       updateTabUI();
       window.CANVAS_ENGINE.renderBoard(getAppState());
