@@ -317,8 +317,8 @@ function getReadingMap(rawText, extraForcedReadings = {}) {
     forcedReadings[idx] = extraForcedReadings[idx];
   }
 
-  // エンジンがまだない場合は特例ルールのみ適用して返す
-  if (!tokenizer) {
+  // 自動変換しない場合は辞書の読みを使わず、問題の指定だけを反映する。
+  if (!quizConfig.autoParticleConversion || !tokenizer) {
     let res = [];
     for (let i = 0; i < rawText.length; i++) {
       res.push({ char: rawText[i], reading: forcedReadings[i] || rawText[i] });
@@ -358,12 +358,6 @@ function getReadingMap(rawText, extraForcedReadings = {}) {
 
     const surface = token.surface_form;
     let hiraReading = token.pronunciation ? kataToHira(token.pronunciation) : surface;
-
-    // 自動変換が無効な場合、エンジンによる助詞の変換を抑制
-    if (!quizConfig.autoParticleConversion) {
-      if (token.surface_form === 'は') hiraReading = 'は';
-      if (token.surface_form === 'へ') hiraReading = 'へ';
-    }
 
     for (let i = 0; i < surface.length; i++) {
       // ★ 変更: 基本は入力された文字をそのまま優先する
@@ -418,7 +412,7 @@ function updateAnalyzedData(isQuiz = false) {
       }
       // 2. 手動でないが、以前の解析で「助詞(わ/え)」と判定されていた場合は、その結果を維持する
       // (これにより「がっこうは」→「がっこうはた」になった時にルビが消えるのを防ぐ)
-      else if (oldItem && oldItem.token === token && oldItem.isModified) {
+      else if (quizConfig.autoParticleConversion && oldItem && oldItem.token === token && oldItem.isModified) {
         finalReading = oldItem.reading;
       }
 
@@ -943,8 +937,8 @@ let speechGain = createOutputGain(0.8);
 let previewing = false;
 function playSynthesized(preview = false) {
   previewing = preview;
-  const text = preview ? 'こんにちは。いいてんきですね。' : displayData.map(item => item.isManual && !item.isModified
-    ? (item.token === 'は' ? 'ハ' : 'ヘ') : item.reading).join('');
+  // 文字欄で確定した読みをそのまま渡す。試聴の挨拶も発音どおりに指定する。
+  const text = preview ? 'こんにちわ。いいてんきですね。' : displayData.map(item => item.reading).join('');
   function synthesize(retry) {
     let worker;
     function failed() {
@@ -1208,10 +1202,10 @@ const updateTextDisplay = () => {
         let rubyHtml = '';
         // 自動変更されたか、手動で変更された場合にルビを表示
         if (item.isManual || item.isModified) {
-          rubyHtml = `<span style="position: absolute; bottom: 85%; left: 50%; transform: translateX(-50%); font-size: 1.2cqw; background: rgba(255,255,255,0.9); border-radius: 0.2cqw; padding: 0 0.2cqw; line-height: 1; color: ${rubyColor}; font-weight: bold; box-shadow: 0 0.1cqw 0.2cqw rgba(0,0,0,0.1);">${rubyText}</span>`;
+          rubyHtml = `<span class="particle-ruby" style="color: ${rubyColor}">${rubyText}</span>`;
         }
         // ★修正: onclick属性をやめて、classとdata属性でイベントデリゲーションを行うように変更
-        html += `<span ${idAttr} class="ha-he-toggle" data-index="${i}" data-is-quiz="${isQuiz}" style="position: relative; display: inline-block; cursor: pointer; color: ${colorStyle}; transition: color 0.1s; padding: 0 0.4cqw; margin: 0 -0.1cqw;">${rubyHtml}${item.token}<span style="position: absolute; bottom: -0.1cqw; left: 0; right: 0; border-bottom: 0.2cqw dashed #9333ea;"></span></span>`;
+        html += `<span ${idAttr} class="ha-he-toggle" data-index="${i}" data-is-quiz="${isQuiz}" style="position: relative; display: inline-block; cursor: pointer; color: ${colorStyle}; transition: color 0.1s; padding: ${rubyHtml ? '1.65cqw' : '0'} 0.4cqw 0; margin: 0 -0.1cqw;">${rubyHtml}${item.token}<span style="position: absolute; bottom: -0.1cqw; left: 0; right: 0; border-bottom: 0.2cqw dashed #9333ea;"></span></span>`;
       } else {
         html += `<span ${idAttr} style="color: ${colorStyle}; transition: color 0.1s;">${item.token}</span>`;
       }
@@ -2136,6 +2130,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!isQuiz && isSpeakingSequence) cancelSequence();
         if (data.token === 'は') data.reading = data.reading === 'は' ? 'わ' : 'は';
         else if (data.token === 'へ') data.reading = data.reading === 'へ' ? 'え' : 'へ';
+        data.isModified = data.reading !== data.token;
         data.isManual = true;
         updateTextDisplay();
         const buf = getAudioBufferForNode(data.reading);

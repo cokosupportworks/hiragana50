@@ -19,6 +19,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <style>
     /* 文字欄用のカスタムスクロールバーを追加 */
+    .particle-ruby {
+      position:absolute; top:0; left:0; right:0; text-align:center;
+      font-size:1.2cqw; line-height:1.35; font-weight:bold;
+    }
     #text-container-ref {
       scrollbar-width: thin;
       scrollbar-color: #9ca3af #f3f4f6;
@@ -149,7 +153,7 @@
         <div class="absolute bottom-[2cqh] right-[3cqw] text-white/70 font-bold"
           style="font-size: 1.2cqw; text-shadow: 0 0.1cqw 0.2cqw rgba(0,0,0,0.5);">
           <button id="title-update" hidden style="background:#fff7ed;color:#9a3412;padding:0.6cqw;border-radius:0.5cqw;margin-bottom:0.5cqw">最新版のアップデートが可能です。</button>
-          2.3.6
+          2.3.7
         </div>
       </div>
 
@@ -432,7 +436,7 @@
           <dialog id="licenses" aria-labelledby="license-title">
             <form method="dialog"><strong id="license-title">使用ソフトウェア・ライセンス</strong><button>閉じる</button></form>
             <p>このアプリで使用しているソフトウェアのライセンスと著作権表示です。</p><details style="margin:1cqw 0"><summary style="cursor:pointer">mame-tts</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;user-select:text">https://github.com/shunmoridev/mame-tts/tree/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8
-Modified for offline use: bundled JS and embedded models, added worker interface.
+Modified for offline use: bundled JS and embedded models, added worker interface and fixed kana readings for the board.
 
 --- LICENSE ---
 
@@ -1468,7 +1472,7 @@ SOFTWARE.
                 </div>
               </div>
               <section class="app-info">
-            <div class="app-links"><strong>ひらがな50おん 2.3.6</strong><button id="licenses-open">使用ソフトウェア・ライセンス</button></div>
+            <div class="app-links"><strong>ひらがな50おん 2.3.7</strong><button id="licenses-open">使用ソフトウェア・ライセンス</button></div>
             <p id="offline-status" role="status" aria-live="polite">オフラインの準備状況を確認しています…</p>
             <p id="update-status" role="status" aria-live="polite"></p>
             <div><button id="btn-check-update" style="background:#2563eb;color:white;border-radius:0.5cqw;padding:0.7cqw 1.5cqw;margin-top:0.7cqw;">アップデート確認</button>

@@ -1,4 +1,4 @@
-/* mame-tts (Apache-2.0) modified: bundled models and worker adapter. See mame-tts-LICENSE.txt */
+/* mame-tts (Apache-2.0) modified: bundled models, worker adapter and fixed kana readings. See mame-tts-LICENSE.txt */
 (() => {
   var __getOwnPropNames = Object.getOwnPropertyNames;
   var __commonJS = (cb, mod) => function __require() {
@@ -404,6 +404,11 @@
           });
         }
         calendar(out, arabic);
+        // 文字欄の確定した読みを優先し、句の区切りとアクセントはモデルに任せる。
+        const fixedKana = { は: "ハ", へ: "ヘ", わ: "ワ", え: "エ" };
+        for (const entry of out) {
+          if (fixedKana[entry.c]) entry.r = fixedKana[entry.c];
+        }
         return out;
       }
       /** read() の結果 -> 句ごとの [{kana, fall: 下がる位置(仮名の文字数、-1=なし), pause: 前に読点}] */

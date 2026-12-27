@@ -1,5 +1,5 @@
 https://github.com/shunmoridev/mame-tts/tree/f44c29d238e4d8ee122990a276c34e3d9fbbbfb8
-Modified for offline use: bundled JS and embedded models, added worker interface.
+Modified for offline use: bundled JS and embedded models, added worker interface and fixed kana readings for the board.
 
 --- LICENSE ---
 
