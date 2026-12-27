@@ -890,12 +890,19 @@ async function prepareCellSpeech(id) {
   } finally { worker.terminate(); }
 }
 
+const getSampleBuffer = id => {
+  const fileName = window.HIRAGANA_DATA.fileNameMap[id] || id;
+  return sampleBuffers.get(`${fileName}.wav`);
+};
+
+// クマの録音再生は、文字ボタンの選択に関係なく保存した録音を優先する。
+const getBearRecording = id => recordBuffers.get(id) || getSampleBuffer(id);
+
 const getAudioBufferForNode = (id) => {
   const mode = audioModePref.get(id) || 'sample';
   if (mode === 'tts' && synthesizedCells.has(id)) return synthesizedCells.get(id);
   if (mode === 'record' && recordBuffers.has(id)) return recordBuffers.get(id);
-  const fileName = window.HIRAGANA_DATA.fileNameMap[id] || id;
-  return sampleBuffers.get(`${fileName}.wav`);
+  return getSampleBuffer(id);
 };
 
 let playbackDelay = 100;
@@ -910,7 +917,7 @@ window.hiraganaUpdateBlockReason = () => {
   return '';
 };
 
-// Only the bear uses synthesis. Keep cell taps and quizzes on recorded audio.
+// クマの再生方式は文字・名前ごとの設定から独立。
 let bearVoice = 'record';
 try { if (localStorage.getItem('hiragana_bear_voice') === 'tts') bearVoice = 'tts'; } catch {}
 let speechWorker = null;
@@ -933,46 +940,51 @@ function playSynthesized(preview = false) {
   previewing = preview;
   const text = preview ? 'こんにちは。いいてんきですね。' : displayData.map(item => item.isManual && !item.isModified
     ? (item.token === 'は' ? 'ハ' : 'ヘ') : item.reading).join('');
-  function fallback() {
-    cancelSequence();
-    speechWorker?.terminate();
-    speechWorker = null;
-    if (preview) {
-      document.getElementById('tts-error').hidden = false;
-      return;
+  function synthesize(retry) {
+    let worker;
+    function failed() {
+      if (worker && worker !== speechWorker) return;
+      cancelSequence();
+      speechWorker?.terminate();
+      speechWorker = null;
+      if (preview) {
+        document.getElementById('tts-error').hidden = false;
+        return;
+      }
+      if (retry) return synthesize(false);
+      voiceNotice.textContent = '合成できませんでした。もう一度クマを押してください。';
+      voiceNotice.hidden = false;
+      noticeTimer = setTimeout(() => voiceNotice.hidden = true, 4000);
     }
-    playRecordedSequence();
-    voiceNotice.textContent = '合成できなかったので、録音で再生します';
-    voiceNotice.hidden = false;
-    noticeTimer = setTimeout(() => voiceNotice.hidden = true, 3000);
+    try {
+      worker = speechWorker ??= new Worker('vendor/mame-worker.js');
+      generating = isSpeakingSequence = true;
+      setBearMouth(true);
+      generationTimer = setTimeout(failed, 8000);
+      worker.onerror = failed;
+      worker.onmessage = ({ data }) => {
+        if (worker !== speechWorker || !generating) return;
+        clearTimeout(generationTimer);
+        generating = false;
+        worker.onerror = worker.onmessage = null;
+        if (data.error) return failed();
+        try {
+          const buffer = audioCtx.createBuffer(1, data.audio.length, data.sampleRate);
+          buffer.copyToChannel(data.audio, 0);
+          const source = audioCtx.createBufferSource();
+          source.buffer = buffer;
+          source.connect(speechGain);
+          source.onended = () => {
+            if (activeSourceNodes.includes(source)) cancelSequence();
+          };
+          activeSourceNodes.push(source);
+          source.start();
+        } catch { failed(); }
+      };
+      worker.postMessage({ text });
+    } catch { failed(); }
   }
-  try {
-    const worker = speechWorker ??= new Worker('vendor/mame-worker.js');
-    generating = isSpeakingSequence = true;
-    setBearMouth(true);
-    generationTimer = setTimeout(fallback, 8000);
-    worker.onerror = fallback;
-    worker.onmessage = ({ data }) => {
-      if (worker !== speechWorker || !generating) return;
-      clearTimeout(generationTimer);
-      generating = false;
-      worker.onerror = worker.onmessage = null;
-      if (data.error) return fallback();
-      try {
-        const buffer = audioCtx.createBuffer(1, data.audio.length, data.sampleRate);
-        buffer.copyToChannel(data.audio, 0);
-        const source = audioCtx.createBufferSource();
-        source.buffer = buffer;
-        source.connect(speechGain);
-        source.onended = () => {
-          if (activeSourceNodes.includes(source)) cancelSequence();
-        };
-        activeSourceNodes.push(source);
-        source.start();
-      } catch { fallback(); }
-    };
-    worker.postMessage({ text });
-  } catch { fallback(); }
+  synthesize(true);
 }
 
 const playSequence = () => {
@@ -1039,7 +1051,7 @@ const playRecordedSequence = () => {
         duration = 0.3 + (playbackDelay / 1000); isSilent = true;
       } else {
         const vowel = getVowel(previousChar) || 'あ';
-        const buf = getAudioBufferForNode(vowel);
+        const buf = getBearRecording(vowel);
         if (buf) {
           const skipStart = 0.01;
           overlapOffset = 0.12;
@@ -1050,11 +1062,11 @@ const playRecordedSequence = () => {
       }
     }
     else if (token.length > 1 && token !== '、 。' && token !== 'っ ー') {
-      const buf = getAudioBufferForNode(token);
+      const buf = getBearRecording(token);
       if (buf) { buffersToPlay.push({ buffer: buf, char: token }); duration = buf.duration + (playbackDelay / 1000); previousChar = token[token.length - 1]; }
       else {
         for (let j = 0; j < token.length; j++) {
-          const c = token[j]; const cBuf = getAudioBufferForNode(c);
+          const c = token[j]; const cBuf = getBearRecording(c);
           if (cBuf) { buffersToPlay.push({ buffer: cBuf, char: c }); duration += cBuf.duration + (playbackDelay / 1000); }
           else { duration += 0.5 + (playbackDelay / 1000); }
           previousChar = c;
@@ -1062,7 +1074,7 @@ const playRecordedSequence = () => {
       }
     }
     else {
-      const buf = getAudioBufferForNode(token);
+      const buf = getBearRecording(token);
       if (buf) { buffersToPlay.push({ buffer: buf, char: token }); duration = buf.duration + (playbackDelay / 1000); }
       else { duration = 0.5 + (playbackDelay / 1000); isSilent = true; }
       previousChar = token;
@@ -1083,7 +1095,7 @@ const playRecordedSequence = () => {
           source.connect(gain); gain.connect(audioCtx.destination);
           source.start(nodeStartTime, item.skipStart);
         } else {
-          gain.gain.value = [...synthesizedCells.values()].includes(item.buffer) ? speechGain.gain.value : audioVolume;
+          gain.gain.value = audioVolume;
           source.connect(gain); gain.connect(audioCtx.destination);
           source.start(nodeStartTime);
         }
