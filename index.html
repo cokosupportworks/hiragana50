@@ -18,10 +18,10 @@
   <meta name="theme-color" content="#b0dcf8">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <style>
-    /* 文字欄用のカスタムスクロールバーを追加 */
+    /* 本文の行送りを固定し、読み仮名は行間に重ねる。 */
     .particle-ruby {
-      position:absolute; top:0; left:0; right:0; text-align:center;
-      font-size:1.2cqw; line-height:1.35; font-weight:bold;
+      position:absolute; top:-0.46cqw; left:0; right:0; text-align:center;
+      font-size:1.38cqw; line-height:1.5cqw; font-weight:bold;
     }
     #text-container-ref {
       scrollbar-width: thin;
@@ -153,7 +153,7 @@
         <div class="absolute bottom-[2cqh] right-[3cqw] text-white/70 font-bold"
           style="font-size: 1.2cqw; text-shadow: 0 0.1cqw 0.2cqw rgba(0,0,0,0.5);">
           <button id="title-update" hidden style="background:#fff7ed;color:#9a3412;padding:0.6cqw;border-radius:0.5cqw;margin-bottom:0.5cqw">最新版のアップデートが可能です。</button>
-          2.3.7
+          2.3.8
         </div>
       </div>
 
@@ -193,10 +193,10 @@
         <div id="normal-mode-ui" style="flex: 1; display: flex; gap: 1.5cqw; position: relative;">
           <!-- 入力テキスト表示エリア -->
           <div class="bg-white"
-            style="flex: 1; display: flex; align-items: center; border-radius: 1.5cqw; border: 0.3cqw solid #bfdbfe; box-shadow: inset 0 0.2cqw 0.4cqw rgba(0,0,0,0.05); padding: 1cqw 0 1cqw 2cqw; overflow: hidden; height: calc(100% - 6cqh); margin-left: 9cqw; align-self: flex-start; position: relative;">
+            style="flex: 1; display: flex; align-items: center; border-radius: 1.5cqw; border: 0.3cqw solid #bfdbfe; box-shadow: inset 0 0.2cqw 0.4cqw rgba(0,0,0,0.05); padding: 0 0 0 2cqw; overflow: hidden; height: calc(100% - 6cqh); margin-left: 9cqw; align-self: flex-start; position: relative;">
             <div id="text-container-ref" style="flex: 1; height: 100%; overflow-y: auto; padding-right: 1cqw;">
               <div id="input-text-display"
-                style="padding: 0.5cqw 0; font-size: 2cqw; font-weight: bold; color: #1f2937; line-height: 1.3; word-break: break-all; white-space: pre-wrap;">
+                style="padding: 0.65cqw 0 0; font-size: 1.85cqw; font-weight: bold; color: #1f2937; line-height: 3.65cqw; word-break: break-all; white-space: pre-wrap;">
                 <!-- JSでテキストを描画 -->
               </div>
             </div>
@@ -1472,7 +1472,7 @@ SOFTWARE.
                 </div>
               </div>
               <section class="app-info">
-            <div class="app-links"><strong>ひらがな50おん 2.3.7</strong><button id="licenses-open">使用ソフトウェア・ライセンス</button></div>
+            <div class="app-links"><strong>ひらがな50おん 2.3.8</strong><button id="licenses-open">使用ソフトウェア・ライセンス</button></div>
             <p id="offline-status" role="status" aria-live="polite">オフラインの準備状況を確認しています…</p>
             <p id="update-status" role="status" aria-live="polite"></p>
             <div><button id="btn-check-update" style="background:#2563eb;color:white;border-radius:0.5cqw;padding:0.7cqw 1.5cqw;margin-top:0.7cqw;">アップデート確認</button>

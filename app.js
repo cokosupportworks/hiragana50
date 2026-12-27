@@ -1205,7 +1205,7 @@ const updateTextDisplay = () => {
           rubyHtml = `<span class="particle-ruby" style="color: ${rubyColor}">${rubyText}</span>`;
         }
         // ★修正: onclick属性をやめて、classとdata属性でイベントデリゲーションを行うように変更
-        html += `<span ${idAttr} class="ha-he-toggle" data-index="${i}" data-is-quiz="${isQuiz}" style="position: relative; display: inline-block; cursor: pointer; color: ${colorStyle}; transition: color 0.1s; padding: ${rubyHtml ? '1.65cqw' : '0'} 0.4cqw 0; margin: 0 -0.1cqw;">${rubyHtml}${item.token}<span style="position: absolute; bottom: -0.1cqw; left: 0; right: 0; border-bottom: 0.2cqw dashed #9333ea;"></span></span>`;
+        html += `<span ${idAttr} class="ha-he-toggle" data-index="${i}" data-is-quiz="${isQuiz}" style="position: relative; display: inline-block; cursor: pointer; color: ${colorStyle}; transition: color 0.1s; padding: 0 0.4cqw; margin: 0 -0.1cqw;">${rubyHtml}${item.token}<span style="position: absolute; bottom: 0.58cqw; left: 0; right: 0; border-bottom: 0.2cqw dashed #9333ea;"></span></span>`;
       } else {
         html += `<span ${idAttr} style="color: ${colorStyle}; transition: color 0.1s;">${item.token}</span>`;
       }
