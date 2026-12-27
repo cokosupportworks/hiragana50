@@ -33,3 +33,9 @@
 - kuromoji.js 0.1.2：`vendor/kuromoji/LICENSE-2.0.txt`
 - 辞書の著作権・利用条件：`vendor/kuromoji/NOTICE.md`
 - Tailwind CSS 3.4.17：`vendor/tailwindcss-LICENSE.txt`
+
+## クマの読み上げ
+
+設定の「クマの再生（ことば・文）」で録音（初期値）と合成音声を選べます。選択は端末に保存します。合成音声は入力全体を mio の声で読みます。録音用の文字間隔と一文字ずつの強調表示は録音再生時のみ使います。合成できない場合はその回だけ録音で再生します。
+
+mame-tts（shunmoridev、f44c29d238e4d8ee122990a276c34e3d9fbbbfb8）をモデル込みで vendor/mame-worker.js にまとめました。生成は端末内で行います。配布時は vendor/mame-tts-LICENSE.txt も含めてください。

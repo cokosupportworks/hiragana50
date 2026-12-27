@@ -126,6 +126,7 @@
         </div>
       </div>
 
+      <div id="voice-notice" role="status" hidden style="position:absolute;bottom:24cqh;left:50%;transform:translateX(-50%);padding:1cqw 2cqw;border-radius:1cqw;background:#1e3a5f;color:white;z-index:120;pointer-events:none;font-size:1.6cqw"></div>
       <!-- ★ クマの再生ボタン -->
       <div id="bear-mascot-container"
         class="absolute bottom-0 left-0 z-[100] transition-opacity duration-200 pointer-events-none"
@@ -435,9 +436,18 @@
                 </div>
               </div>
 
+              <fieldset style="font-size:1.3cqw;color:#334155;text-align:center">
+                <legend style="font-weight:bold;margin:auto">クマの再生（ことば・文）</legend>
+                <div style="display:flex;gap:1cqw;margin:0.6cqw 0">
+                  <label style="flex:1;padding:0.9cqw 0;border-radius:0.7cqw;background:#eff6ff;cursor:pointer"><input type="radio" name="bear-voice" value="record" checked> 録音</label>
+                  <label style="flex:1;padding:0.9cqw 0;border-radius:0.7cqw;background:#eff6ff;cursor:pointer"><input type="radio" name="bear-voice" value="tts"> 合成音声</label>
+                </div>
+                <p style="font-size:1.1cqw">合成音声は mame-tts でまとめて読みます。<br>文字・名前のボタンは録音で再生します。</p>
+              </fieldset>
+
               <!-- 再生速度 -->
               <div class="flex flex-col w-full pb-[0.5cqw]">
-                <label class="font-bold text-gray-700 mb-[0.8cqw] text-center" style="font-size: 1.4cqw;">連続再生の速度
+                <label class="font-bold text-gray-700 mb-[0.8cqw] text-center" style="font-size: 1.4cqw;">録音の連続再生速度
                   (文字間の待機時間)</label>
                 <div class="px-[1cqw]">
                   <input type="range" id="speed-slider" min="-200" max="500" step="50" value="100"

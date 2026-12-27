@@ -891,7 +891,83 @@ window.hiraganaUpdateBlockReason = () => {
   return '';
 };
 
+// Only the bear uses synthesis. Keep cell taps and quizzes on recorded audio.
+let bearVoice = 'record';
+try { if (localStorage.getItem('hiragana_bear_voice') === 'tts') bearVoice = 'tts'; } catch {}
+let speechWorker = null;
+let generating = false;
+let generationTimer, noticeTimer;
+const voiceNotice = document.getElementById('voice-notice');
+document.querySelectorAll('input[name="bear-voice"]').forEach(option => {
+  option.checked = option.value === bearVoice;
+  option.addEventListener('change', () => {
+    cancelSequence();
+    bearVoice = option.value;
+    try { localStorage.setItem('hiragana_bear_voice', bearVoice); } catch {}
+  });
+});
+
+function playSynthesized() {
+  const text = displayData.map(item => item.isManual && !item.isModified
+    ? (item.token === 'は' ? 'ハ' : 'ヘ') : item.reading).join('');
+  function fallback() {
+    cancelSequence();
+    speechWorker?.terminate();
+    speechWorker = null;
+    playRecordedSequence();
+    voiceNotice.textContent = '合成できなかったので、録音で再生します';
+    voiceNotice.hidden = false;
+    noticeTimer = setTimeout(() => voiceNotice.hidden = true, 3000);
+  }
+  try {
+    const worker = speechWorker ??= new Worker('vendor/mame-worker.js');
+    generating = isSpeakingSequence = true;
+    setBearMouth(true);
+    generationTimer = setTimeout(fallback, 8000);
+    worker.onerror = fallback;
+    worker.onmessage = ({ data }) => {
+      if (worker !== speechWorker || !generating) return;
+      clearTimeout(generationTimer);
+      generating = false;
+      worker.onerror = worker.onmessage = null;
+      if (data.error) return fallback();
+      try {
+        const buffer = audioCtx.createBuffer(1, data.audio.length, data.sampleRate);
+        buffer.copyToChannel(data.audio, 0);
+        const source = audioCtx.createBufferSource();
+        const gain = audioCtx.createGain();
+        gain.gain.value = audioVolume;
+        source.buffer = buffer;
+        source.connect(gain).connect(audioCtx.destination);
+        source.onended = () => {
+          if (activeSourceNodes.includes(source)) cancelSequence();
+        };
+        activeSourceNodes.push(source);
+        source.start();
+      } catch { fallback(); }
+    };
+    worker.postMessage({ text });
+  } catch { fallback(); }
+}
+
+const playSequence = () => {
+  if (!displayData.length || currentQuizMode !== null) return;
+  if (bearVoice !== 'tts') return playRecordedSequence();
+  cancelSequence();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  playSynthesized();
+};
+
 const cancelSequence = () => {
+  clearTimeout(noticeTimer);
+  voiceNotice.hidden = true;
+  clearTimeout(generationTimer);
+  if (generating) {
+    speechWorker.onmessage = speechWorker.onerror = null;
+    speechWorker.terminate();
+    speechWorker = null;
+    generating = false;
+  }
   isSpeakingSequence = false;
   activeSourceNodes.forEach(node => { try { node.stop(); } catch (e) { } });
   activeSourceNodes = [];
@@ -911,7 +987,7 @@ const showMessage = (htmlContent) => {
   }
 };
 
-const playSequence = () => {
+const playRecordedSequence = () => {
   // ★変更: 判定を displayData に変更
   if (displayData.length === 0 || currentQuizMode !== null) return;
   cancelSequence();
@@ -2008,6 +2084,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const targetData = isQuiz ? quizDisplayData : displayData;
       const data = targetData[index];
       if (data && data.isHaHe) {
+        if (!isQuiz && isSpeakingSequence) cancelSequence();
         if (data.token === 'は') data.reading = data.reading === 'は' ? 'わ' : 'は';
         else if (data.token === 'へ') data.reading = data.reading === 'へ' ? 'え' : 'へ';
         data.isManual = true;
