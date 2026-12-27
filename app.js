@@ -907,13 +907,21 @@ document.querySelectorAll('input[name="bear-voice"]').forEach(option => {
   });
 });
 
-function playSynthesized() {
-  const text = displayData.map(item => item.isManual && !item.isModified
+const speechGain = audioCtx.createGain();
+speechGain.connect(audioCtx.destination);
+let previewing = false;
+function playSynthesized(preview = false) {
+  previewing = preview;
+  const text = preview ? 'こんにちは。いいてんきですね。' : displayData.map(item => item.isManual && !item.isModified
     ? (item.token === 'は' ? 'ハ' : 'ヘ') : item.reading).join('');
   function fallback() {
     cancelSequence();
     speechWorker?.terminate();
     speechWorker = null;
+    if (preview) {
+      document.getElementById('tts-error').hidden = false;
+      return;
+    }
     playRecordedSequence();
     voiceNotice.textContent = '合成できなかったので、録音で再生します';
     voiceNotice.hidden = false;
@@ -935,10 +943,8 @@ function playSynthesized() {
         const buffer = audioCtx.createBuffer(1, data.audio.length, data.sampleRate);
         buffer.copyToChannel(data.audio, 0);
         const source = audioCtx.createBufferSource();
-        const gain = audioCtx.createGain();
-        gain.gain.value = audioVolume;
         source.buffer = buffer;
-        source.connect(gain).connect(audioCtx.destination);
+        source.connect(speechGain);
         source.onended = () => {
           if (activeSourceNodes.includes(source)) cancelSequence();
         };
@@ -959,6 +965,7 @@ const playSequence = () => {
 };
 
 const cancelSequence = () => {
+  previewing = false;
   clearTimeout(noticeTimer);
   voiceNotice.hidden = true;
   clearTimeout(generationTimer);
@@ -2263,6 +2270,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   document.addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); openSettings(); } });
   settingsClose.addEventListener('click', () => {
+    if (previewing) cancelSequence();
     playSound('cancel.wav');
     saveConfigFromUI();
     updateAnalyzedData(currentQuizMode !== null);
@@ -2274,6 +2282,32 @@ document.addEventListener('DOMContentLoaded', () => {
     let labelText = `${val * 10}%`; if (val === 10) labelText += ' (最大)'; else if (val === 7) labelText += ' (初期値)'; else if (val === 0) labelText += ' (無音)';
     displayElement.textContent = labelText;
   };
+
+  const speechSlider = document.getElementById('tts-volume-slider');
+  const previewButton = document.getElementById('tts-preview');
+  try {
+    const saved = localStorage.getItem('hiragana_tts_volume');
+    if (/^(10|[0-9])$/.test(saved)) speechSlider.value = saved;
+  } catch {}
+  const applySpeechVolume = () => {
+    const level = speechSlider.valueAsNumber;
+    speechGain.gain.value = level / 10;
+    updateVolumeLabel(level, document.getElementById('tts-volume-display'));
+    previewButton.disabled = level === 0;
+    previewButton.style.opacity = level === 0 ? '0.5' : '1';
+  };
+  applySpeechVolume();
+  speechSlider.addEventListener('input', () => {
+    applySpeechVolume();
+    try { localStorage.setItem('hiragana_tts_volume', speechSlider.value); } catch {}
+  });
+  previewButton.addEventListener('click', () => {
+    if (isQuizPlaying || isRecording) return;
+    cancelSequence();
+    document.getElementById('tts-error').hidden = true;
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    playSynthesized(true);
+  });
 
   audioVolumeSlider.addEventListener('input', (e) => { const val = parseInt(e.target.value); audioVolume = val / 10; updateVolumeLabel(val, audioVolumeDisplay); if (!isSpeakingSequence) playSound('seion.wav', audioVolume); });
   seVolumeSlider.addEventListener('input', (e) => { const val = parseInt(e.target.value); seVolume = val / 10; updateVolumeLabel(val, seVolumeDisplay); if (!isSpeakingSequence) playSound('seion.wav', 0.5); });

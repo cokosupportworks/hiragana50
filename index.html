@@ -417,12 +417,22 @@
                 <div class="px-[1cqw] flex flex-col gap-[1.5cqw]">
                   <div>
                     <div class="flex justify-between items-end mb-[0.4cqw]">
-                      <span class="text-gray-700 font-bold" style="font-size: 1.2cqw;">音声の音量</span>
+                      <span class="text-gray-700 font-bold" style="font-size: 1.2cqw;">録音・問題の音量</span>
                       <span id="audio-volume-display" class="font-bold text-gray-800" style="font-size: 1.2cqw;">70%
                         (初期値)</span>
                     </div>
                     <input type="range" id="audio-volume-slider" min="0" max="10" step="1" value="7"
                       class="w-full h-[1.2cqw] bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                  </div>
+                  <div>
+                    <div class="flex justify-between items-center mb-[0.4cqw]" style="font-size:1.2cqw;font-weight:bold;color:#334155">
+                      <label for="tts-volume-slider">合成音声の音量</label>
+                      <button type="button" id="tts-preview" style="background:#dbeafe;color:#1e40af;padding:0.5cqw 1cqw;border-radius:0.6cqw">試しに聞く</button>
+                      <output id="tts-volume-display" for="tts-volume-slider"></output>
+                    </div>
+                    <input type="range" id="tts-volume-slider" min="0" max="10" step="1" value="7"
+                      class="w-full h-[1.2cqw] bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                    <p id="tts-error" role="status" hidden style="color:#991b1b;font-size:1.2cqw">合成音声を再生できませんでした。</p>
                   </div>
                   <div>
                     <div class="flex justify-between items-end mb-[0.4cqw]">
