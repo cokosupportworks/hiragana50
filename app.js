@@ -493,6 +493,7 @@ async function loadAudioDataFromDB() {
           audioModePref.set(item.id, item.mode);
         }
       }
+      await Promise.all([...audioModePref].filter(([,mode]) => mode === 'tts').map(([id]) => prepareCellSpeech(id).catch(error => console.warn(error))));
       resolve();
     };
     request.onerror = (e) => reject(e.target.error);
@@ -872,8 +873,26 @@ const setBearMouth = (isOpen) => {
   if (bearImg) bearImg.src = isOpen ? 'bear_1.png' : (inputTokens.length > 0 ? 'bear_0.png' : 'bear_3.png');
 };
 
+const synthesizedCells = new Map();
+async function prepareCellSpeech(id) {
+  if (synthesizedCells.has(id)) return;
+  const worker = new Worker('vendor/mame-worker.js');
+  try {
+    const data = await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(Error('合成がタイムアウトしました')), 8000);
+      worker.onerror = () => { clearTimeout(timer); reject(Error('合成できませんでした')); };
+      worker.onmessage = ({data}) => { clearTimeout(timer); data.error ? reject(Error('合成できませんでした')) : resolve(data); };
+      worker.postMessage({text:id});
+    });
+    const buffer = audioCtx.createBuffer(1, data.audio.length, data.sampleRate);
+    buffer.copyToChannel(data.audio, 0);
+    synthesizedCells.set(id, buffer);
+  } finally { worker.terminate(); }
+}
+
 const getAudioBufferForNode = (id) => {
   const mode = audioModePref.get(id) || 'sample';
+  if (mode === 'tts' && synthesizedCells.has(id)) return synthesizedCells.get(id);
   if (mode === 'record' && recordBuffers.has(id)) return recordBuffers.get(id);
   const fileName = window.HIRAGANA_DATA.fileNameMap[id] || id;
   return sampleBuffers.get(`${fileName}.wav`);
@@ -1064,7 +1083,7 @@ const playRecordedSequence = () => {
           source.connect(gain); gain.connect(audioCtx.destination);
           source.start(nodeStartTime, item.skipStart);
         } else {
-          gain.gain.value = audioVolume;
+          gain.gain.value = [...synthesizedCells.values()].includes(item.buffer) ? speechGain.gain.value : audioVolume;
           source.connect(gain); gain.connect(audioCtx.destination);
           source.start(nodeStartTime);
         }
@@ -1094,6 +1113,9 @@ const updateRecordButtons = () => {
   const btnClear = document.getElementById('btn-record-clear');
   const btnSample = document.getElementById('btn-audio-sample');
   const btnRecord = document.getElementById('btn-audio-record');
+  const btnTts = document.getElementById('btn-audio-tts');
+  btnTts.disabled = !currentRecordTarget || isRecording || isCountingDown;
+  btnTts.className = btnTts.disabled ? btnSample.className : 'flex-1 rounded-[0.4cqw] font-bold';
 
   const btnImport = document.getElementById('btn-record-import');
   const btnRecordStart = document.getElementById('btn-record-start');
@@ -1133,6 +1155,9 @@ const updateRecordButtons = () => {
   if (currentMode === 'sample') btnSample.className = activeClass + 'text-yellow-600 border-yellow-300';
   else btnSample.className = inactiveClass;
 
+  btnTts.style.background = currentMode === 'tts' ? 'white' : 'transparent';
+  btnTts.style.color = currentMode === 'tts' ? '#1d4ed8' : '#4b5563';
+  btnTts.setAttribute('aria-pressed', String(currentMode === 'tts'));
   if (isRecorded) {
     if (currentMode === 'record') btnRecord.className = activeClass + 'text-red-600 border-red-300';
     else btnRecord.className = inactiveClass;
@@ -1946,7 +1971,7 @@ const handleCellClick = (cell) => {
   const buf = getAudioBufferForNode(soundTarget);
   if (buf) {
     const source = audioCtx.createBufferSource(); const gain = audioCtx.createGain();
-    source.buffer = buf; gain.gain.value = audioVolume;
+    source.buffer = buf; gain.gain.value = audioModePref.get(soundTarget) === 'tts' ? speechGain.gain.value : audioVolume;
     source.connect(gain); gain.connect(audioCtx.destination);
     source.start(0); activeSourceNodes.push(source);
     setBearMouth(true); setTimeout(() => { if (!isSpeakingSequence) setBearMouth(false); }, buf.duration * 1000);
@@ -2228,7 +2253,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (playMode !== 'char') {
       playMode = 'char'; playSound('moji_namae.wav');
-      if (isRecordMode) { currentRecordTarget = null; document.getElementById('record-target-display').textContent = '未選択'; document.getElementById('record-target-display').style.color = '#9ca3af'; updateRecordButtons(); }
+      if (isRecordMode) { currentRecordTarget = null; document.getElementById('record-target-display').textContent = '未選択'; document.getElementById('record-target-display').style.fontSize = '2.9cqw'; document.getElementById('record-target-display').style.color = '#9ca3af'; updateRecordButtons(); }
       window.CANVAS_ENGINE.renderBoard(getAppState()); updateButtons();
     }
   });
@@ -2239,7 +2264,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (playMode !== 'name') {
       playMode = 'name'; playSound('moji_namae.wav');
-      if (isRecordMode) { currentRecordTarget = null; document.getElementById('record-target-display').textContent = '未選択'; document.getElementById('record-target-display').style.color = '#9ca3af'; updateRecordButtons(); }
+      if (isRecordMode) { currentRecordTarget = null; document.getElementById('record-target-display').textContent = '未選択'; document.getElementById('record-target-display').style.fontSize = '2.9cqw'; document.getElementById('record-target-display').style.color = '#9ca3af'; updateRecordButtons(); }
       window.CANVAS_ENGINE.renderBoard(getAppState()); updateButtons();
     }
   });
@@ -2576,7 +2601,7 @@ document.addEventListener('DOMContentLoaded', () => {
   btnEnterRecordMode.addEventListener('click', () => {
     playSound('cancel.wav'); settingsModal.classList.add('hidden'); settingsModal.classList.remove('flex');
     isRecordMode = true; currentRecordTarget = null;
-    document.getElementById('record-target-display').textContent = '未選択'; document.getElementById('record-target-display').style.color = '#9ca3af';
+    document.getElementById('record-target-display').textContent = '未選択'; document.getElementById('record-target-display').style.fontSize = '2.9cqw'; document.getElementById('record-target-display').style.color = '#9ca3af';
     normalUi.style.display = 'none'; recordUi.style.display = 'flex'; window.CANVAS_ENGINE.renderBoard(getAppState());
   });
 
@@ -2774,7 +2799,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const buf = getAudioBufferForNode(targetId);
     if (buf) {
       const source = audioCtx.createBufferSource(); const gain = audioCtx.createGain();
-      source.buffer = buf; gain.gain.value = audioVolume;
+      source.buffer = buf; gain.gain.value = audioModePref.get(targetId) === 'tts' ? speechGain.gain.value : audioVolume;
       source.connect(gain); gain.connect(audioCtx.destination); source.start(0);
     }
   });
@@ -2787,15 +2812,26 @@ document.addEventListener('DOMContentLoaded', () => {
     deleteFromDB(targetId).then(() => { window.CANVAS_ENGINE.renderBoard(getAppState()); updateRecordButtons(); });
   });
 
-  const setAudioMode = (mode) => {
+  let savingVoice = false;
+  const setAudioMode = async (mode) => {
     if (!currentRecordTarget) return;
     const targetId = playMode === 'name' && currentRecordTarget.word ? currentRecordTarget.word : currentRecordTarget.char;
     const targetType = playMode === 'name' && currentRecordTarget.word ? 'name' : 'char';
     if (mode === 'record' && !recordedAudio.has(targetId)) return;
-    playSound('cancel.wav'); audioModePref.set(targetId, mode);
-    updateAudioModeInDB(targetId, targetType, mode).then(() => { window.CANVAS_ENGINE.renderBoard(getAppState()); updateRecordButtons(); });
+    if (savingVoice || isRecording || isCountingDown) return;
+    savingVoice = true;
+    try {
+      if (mode === 'tts') await prepareCellSpeech(targetId);
+      await updateAudioModeInDB(targetId, targetType, mode);
+      audioModePref.set(targetId, mode);
+      playSound('cancel.wav');
+      window.CANVAS_ENGINE.renderBoard(getAppState()); updateRecordButtons();
+    } catch { showMessage('音声の選択を保存できませんでした。もう一度お試しください。'); }
+    finally { savingVoice = false; }
+
   };
 
+  document.getElementById('btn-audio-tts').addEventListener('click', () => setAudioMode('tts'));
   document.getElementById('btn-audio-sample').addEventListener('click', () => setAudioMode('sample'));
   document.getElementById('btn-audio-record').addEventListener('click', () => setAudioMode('record'));
 

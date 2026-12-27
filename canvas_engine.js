@@ -178,10 +178,10 @@ window.CANVAS_ENGINE = {
 
       if (isOpacityTarget) {
         const charId = cell.char; const isCharRecorded = recordedAudio.has(charId); const charMode = audioModePref.get(charId) || 'sample';
-        charOpacity = isCharRecorded ? '1' : '0.2'; if (charMode === 'sample') charColor = '#ca8a04';
+        charOpacity = isCharRecorded || charMode === 'tts' ? '1' : '0.2'; if (charMode === 'tts') charColor = '#1d4ed8'; if (charMode === 'sample') charColor = '#ca8a04';
         if (cell.word) {
           const nameId = cell.word; const isNameRecorded = recordedAudio.has(nameId); const nameMode = audioModePref.get(nameId) || 'sample';
-          nameOpacity = isNameRecorded ? '1' : '0.2'; if (nameMode === 'sample') { nameColor = '#ca8a04'; isNameColorForced = true; }
+          nameOpacity = isNameRecorded || nameMode === 'tts' ? '1' : '0.2'; if (nameMode === 'tts') {nameColor = '#1d4ed8'; isNameColorForced = true;} if (nameMode === 'sample') { nameColor = '#ca8a04'; isNameColorForced = true; }
         }
       }
 

@@ -1,6 +1,6 @@
 /* Offline support is scoped to this app; recordings and settings are never cleared. */
 (() => {
-  const BUILD = '2.3-0cd7629be7562da0';
+  const BUILD = '2.3.1-f0ef4a2f9a142809';
   let registration;
   let applying = false;
   let busy = false;
@@ -10,8 +10,19 @@
     promise,
     new Promise((_, reject) => setTimeout(() => reject(new Error('通信がタイムアウトしました。')), ms))
   ]);
+  const announceUpdate = () => { node('title-update').hidden = false; };
+  async function checkInBackground() {
+    if (navigator.onLine === false) return;
+    try {
+      const response = await fetch('./version.json?t=' + Date.now(), {cache:'no-store', signal:AbortSignal.timeout(5000)});
+      if (!response.ok) return;
+      const latest = await response.json();
+      if (typeof latest.build === 'string' && latest.build !== BUILD) announceUpdate();
+    } catch {} // No connection must never delay starting or hide the saved board.
+  }
   const showWaiting = () => {
     if (!registration?.waiting) return;
+    announceUpdate();
     setStatus('update-status', '新しい版の準備ができました。「更新して再起動」で反映できます。');
     setStatus('offline-status', '現在の版と更新用データは保存済みです。通信なしで利用できます。');
     node('btn-apply-update').hidden = false;
@@ -63,6 +74,13 @@
     }
   }
   document.addEventListener('DOMContentLoaded', () => {
+    checkInBackground();
+    window.addEventListener('online', checkInBackground);
+    node('title-update').addEventListener('click', () => {
+      const modal = node('settings-modal');
+      modal.classList.remove('hidden'); modal.classList.add('flex'); modal.style.zIndex = '600';
+      node('btn-check-update').click();
+    });
     node('btn-check-update').addEventListener('click', async () => {
       if (busy) return;
       busy = true;
