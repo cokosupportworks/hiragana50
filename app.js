@@ -2326,6 +2326,45 @@ document.addEventListener('DOMContentLoaded', () => {
     applySpeechVolume();
     try { localStorage.setItem('hiragana_tts_volume', speechSlider.value); } catch {}
   });
+  document.getElementById('licenses-open').addEventListener('click', () => {
+    if (previewing) cancelSequence();
+    document.getElementById('licenses').showModal();
+  });
+
+  const bindPreview = (kind, slider, display, buffer, setVolume) => {
+    const button = document.getElementById(kind + '-preview');
+    const gain = audioCtx.createGain();
+    gain.connect(audioCtx.destination);
+    const applyVolume = () => {
+      const level = slider.valueAsNumber;
+      gain.gain.value = level / 10;
+      setVolume(level / 10);
+      updateVolumeLabel(level, display);
+      button.disabled = level === 0;
+    };
+    applyVolume();
+    slider.addEventListener('input', applyVolume);
+    button.addEventListener('click', () => {
+      if (isQuizPlaying || isRecording) return;
+      cancelSequence();
+      document.getElementById('tts-error').hidden = true;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const source = audioCtx.createBufferSource();
+      source.buffer = buffer();
+      if (!source.buffer) return;
+      source.connect(gain);
+      source.onended = () => {
+        if (activeSourceNodes.includes(source)) cancelSequence();
+      };
+      previewing = true;
+      activeSourceNodes.push(source);
+      source.start();
+    });
+  };
+  bindPreview('audio', audioVolumeSlider, audioVolumeDisplay,
+    () => sampleBuffers.get('ringo.wav'), value => audioVolume = value);
+  bindPreview('se', seVolumeSlider, seVolumeDisplay,
+    () => seBuffers.get('seion.wav'), value => seVolume = value);
   previewButton.addEventListener('click', () => {
     if (isQuizPlaying || isRecording) return;
     cancelSequence();
@@ -2334,8 +2373,6 @@ document.addEventListener('DOMContentLoaded', () => {
     playSynthesized(true);
   });
 
-  audioVolumeSlider.addEventListener('input', (e) => { const val = parseInt(e.target.value); audioVolume = val / 10; updateVolumeLabel(val, audioVolumeDisplay); if (!isSpeakingSequence) playSound('seion.wav', audioVolume); });
-  seVolumeSlider.addEventListener('input', (e) => { const val = parseInt(e.target.value); seVolume = val / 10; updateVolumeLabel(val, seVolumeDisplay); if (!isSpeakingSequence) playSound('seion.wav', 0.5); });
   speedSlider.addEventListener('input', (e) => {
     const val = parseInt(e.target.value); playbackDelay = val; let labelText = '';
     if (val === 100) labelText = '0.1秒 (初期値)'; else if (val === -200) labelText = '重なる速さ (超高速)'; else if (val === 500) labelText = '0.5秒 (超低速)';
@@ -2518,6 +2555,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const qsModalContent = document.getElementById('quiz-settings-modal-content');
 
   document.getElementById('btn-open-quiz-settings').addEventListener('click', () => {
+    if (previewing) cancelSequence();
     playSound('cancel.wav');
     settingsModal.classList.add('hidden'); settingsModal.classList.remove('flex');
     applyConfigToUI();
@@ -2599,6 +2637,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   btnEnterRecordMode.addEventListener('click', () => {
+    if (previewing) cancelSequence();
     playSound('cancel.wav'); settingsModal.classList.add('hidden'); settingsModal.classList.remove('flex');
     isRecordMode = true; currentRecordTarget = null;
     document.getElementById('record-target-display').textContent = '未選択'; document.getElementById('record-target-display').style.fontSize = '2.9cqw'; document.getElementById('record-target-display').style.color = '#9ca3af';
@@ -2637,7 +2676,9 @@ document.addEventListener('DOMContentLoaded', () => {
     catch (e) { console.error(e); hideProcessing(); showMessage('バックアップの作成に失敗しました。'); }
   });
 
-  btnBackupImportTrigger.addEventListener('click', () => { playSound('cancel.wav'); backupFileInput.click(); });
+  btnBackupImportTrigger.addEventListener('click', () => {
+    if (previewing) cancelSequence();
+    playSound('cancel.wav'); backupFileInput.click(); });
   let pendingRestoreFile = null;
   backupFileInput.addEventListener('change', (e) => {
     const file = e.target.files[0]; if (!file) return; pendingRestoreFile = file;

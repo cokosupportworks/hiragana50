@@ -2,7 +2,7 @@
 from pathlib import Path
 import hashlib,json,re
 root=Path(__file__).resolve().parent.parent
-version='2.2'
+version='2.3.3'
 paths=sorted(p for p in root.rglob('*') if p.is_file() and not any(x.startswith('.') or x=='tools' for x in p.relative_to(root).parts) and p.name not in {'sw.js','version.json','audio_packer.html','README.md'} and p.suffix in {'.html','.js','.css','.json','.png','.wav','.mp3','.gz','.webmanifest'})
 client=root/'offline.js'
 text=client.read_text()
