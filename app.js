@@ -23,7 +23,7 @@ let inputTokens = [];
 let displayData = []; // ★追加: 画面表示・再生用の解析済みデータ
 let boardType = "seion";
 let playMode = "char";
-let audioVolume = 0.7;
+let audioVolume = 0.6;
 let seVolume = 0.7;
 
 let isRecordMode = false;
@@ -909,7 +909,6 @@ let playbackDelay = 100;
 let activeSourceNodes = [];
 let sequenceTimeouts = [];
 let mediaRecorder = null;
-let audioChunks = [];
 let isRecording = false;
 window.hiraganaUpdateBlockReason = () => {
   if (isRecording || isCountingDown || isRecordMode) return '録音・音声編集を終了してから更新してください。';
@@ -933,8 +932,14 @@ document.querySelectorAll('input[name="bear-voice"]').forEach(option => {
   });
 });
 
-const speechGain = audioCtx.createGain();
-speechGain.connect(audioCtx.destination);
+// 録音後に AudioContext を作り直す際、常設の音量ノードもすべて接続し直す。
+function createOutputGain(volume) {
+  const gain = audioCtx.createGain();
+  gain.gain.value = volume;
+  gain.connect(audioCtx.destination);
+  return gain;
+}
+let speechGain = createOutputGain(0.8);
 let previewing = false;
 function playSynthesized(preview = false) {
   previewing = preview;
@@ -2315,8 +2320,8 @@ document.addEventListener('DOMContentLoaded', () => {
     settingsModal.classList.add('hidden'); settingsModal.classList.remove('flex');
   });
 
-  const updateVolumeLabel = (val, displayElement) => {
-    let labelText = `${val * 10}%`; if (val === 10) labelText += ' (最大)'; else if (val === 7) labelText += ' (初期値)'; else if (val === 0) labelText += ' (無音)';
+  const updateVolumeLabel = (val, displayElement, slider) => {
+    let labelText = `${val * 10}%`; if (val === 10) labelText += ' (最大)'; else if (val === Number(slider.defaultValue)) labelText += ' (初期値)'; else if (val === 0) labelText += ' (無音)';
     displayElement.textContent = labelText;
   };
 
@@ -2329,7 +2334,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const applySpeechVolume = () => {
     const level = speechSlider.valueAsNumber;
     speechGain.gain.value = level / 10;
-    updateVolumeLabel(level, document.getElementById('tts-volume-display'));
+    updateVolumeLabel(level, document.getElementById('tts-volume-display'), speechSlider);
     previewButton.disabled = level === 0;
     previewButton.style.opacity = level === 0 ? '0.5' : '1';
   };
@@ -2343,15 +2348,15 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('licenses').showModal();
   });
 
+  const previewGains = new Map();
   const bindPreview = (kind, slider, display, buffer, setVolume) => {
     const button = document.getElementById(kind + '-preview');
-    const gain = audioCtx.createGain();
-    gain.connect(audioCtx.destination);
+    previewGains.set(kind, createOutputGain(slider.valueAsNumber / 10));
     const applyVolume = () => {
       const level = slider.valueAsNumber;
-      gain.gain.value = level / 10;
+      previewGains.get(kind).gain.value = level / 10;
       setVolume(level / 10);
-      updateVolumeLabel(level, display);
+      updateVolumeLabel(level, display, slider);
       button.disabled = level === 0;
     };
     applyVolume();
@@ -2364,7 +2369,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const source = audioCtx.createBufferSource();
       source.buffer = buffer();
       if (!source.buffer) return;
-      source.connect(gain);
+      source.connect(previewGains.get(kind));
       source.onended = () => {
         if (activeSourceNodes.includes(source)) cancelSequence();
       };
@@ -2733,6 +2738,8 @@ document.addEventListener('DOMContentLoaded', () => {
         playSound('cancel.wav');
 
         // ★ 修正: iOSの余計なダッキング・マイク調整機能をすべて無効化する
+        const targetId = playMode === 'name' && currentRecordTarget.word ? currentRecordTarget.word : currentRecordTarget.char;
+        const targetType = playMode === 'name' && currentRecordTarget.word ? 'name' : 'char';
         const stream = await navigator.mediaDevices.getUserMedia({
           audio: {
             echoCancellation: false,
@@ -2742,10 +2749,26 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         const startRecording = () => {
-          mediaRecorder = new MediaRecorder(stream); audioChunks = [];
-          mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
-          mediaRecorder.onstop = async () => {
-            const mimeType = mediaRecorder.mimeType || 'audio/webm';
+          const recorder = new MediaRecorder(stream);
+          mediaRecorder = recorder;
+          const audioChunks = [];
+          recorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+          recorder.onstop = async () => {
+            stream.getTracks().forEach(track => track.stop());
+            // iOSの録音後の音量低下を防ぐ。デコード済みのAudioBufferは再利用できる。
+            try {
+              await audioCtx.close();
+              audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+              speechGain = createOutputGain(speechSlider.valueAsNumber / 10);
+              previewGains.set('audio', createOutputGain(audioVolume));
+              previewGains.set('se', createOutputGain(seVolume));
+              createKeepAlive();
+            } catch (error) {
+              // 出力の再初期化に失敗しても録音データは保存する。
+              console.warn('録音後の音声出力を初期化できませんでした', error);
+            }
+
+            const mimeType = recorder.mimeType || 'audio/webm';
             const audioBlob = new Blob(audioChunks, { type: mimeType });
             let arrayBuffer = await audioBlob.arrayBuffer();
             let finalMimeType = mimeType;
@@ -2757,25 +2780,11 @@ document.addEventListener('DOMContentLoaded', () => {
               arrayBuffer = audioBufferToWav(processedBuf); finalMimeType = 'audio/wav';
             } catch (e) { console.error("Processing error", e); }
 
-            const targetId = playMode === 'name' && currentRecordTarget.word ? currentRecordTarget.word : currentRecordTarget.char;
-            const targetType = playMode === 'name' && currentRecordTarget.word ? 'name' : 'char';
-
             recordedAudio.add(targetId); audioModePref.set(targetId, 'record');
             saveDataToDB(targetId, targetType, arrayBuffer, 'record', finalMimeType).then(() => {
               loadAudioDataFromDB().then(() => { window.CANVAS_ENGINE.renderBoard(getAppState()); updateRecordButtons(); });
             });
 
-            // マイクのストリームを完全に停止
-            stream.getTracks().forEach(track => track.stop());
-
-            // ★ 修正: iOSでの致命的な音量低下バグ（通話モードから復帰しない）対策
-            // マイク終了後、強制的に古いAudioContextを破壊し、新しいものを作り直す
-            if (audioCtx) {
-              await audioCtx.close();
-            }
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            // 音声データを新しいContext用にデコードし直す（配列データ自体はメモリ上にあるのでDL不要）
-            await initAudioEngine();
           };
 
           mediaRecorder.start(); isRecording = true;
